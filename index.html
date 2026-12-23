@@ -14,6 +14,7 @@ html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--mono);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.25fr) minmax(0,1fr);overflow:hidden}
 header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line)}
 h1{font:700 24px/1.1 var(--hand);margin:0 auto 0 0;color:var(--orange)}
+h1 small{font:400 14px/1 var(--mono);color:var(--dim);white-space:nowrap}
 button{font:inherit;font-size:14px;color:var(--ink);background:var(--pit);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
 button:hover{border-color:var(--dim)}
 :focus-visible{outline:2px solid var(--blue);outline-offset:2px}
@@ -41,7 +42,7 @@ body.solo{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}.solo #map{display:none
 </style>
 </head>
 <body>
-<header><h1>Condex terminal</h1><button id="graph" type="button" aria-controls="map">Hide graph</button><button id="copy" type="button">Copy commands</button><button id="reset" type="button">Start over</button></header>
+<header><h1>Condex terminal <small>v0.2</small></h1><button id="graph" type="button" aria-controls="map">Hide graph</button><button id="copy" type="button">Copy commands</button><button id="reset" type="button">Start over</button></header>
 <section id="map" aria-label="Graph around where you are"><svg id="svg"></svg><div id="lens" aria-label="Contexts"></div></section>
 <section id="term">
 <div id="out" role="log" aria-live="polite" tabindex="0"></div>
