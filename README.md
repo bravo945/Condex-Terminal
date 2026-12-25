@@ -8,7 +8,22 @@ It needs Node 18 or newer and has no other dependencies.
 
     node server.js
 
-Then open http://localhost:8080.
+Then open http://localhost:8080 for the terminal, or http://localhost:8080/notes for the notebook.
+
+## Condex notes
+
+A markdown notebook kept in a Condex, with a graph as its explorer. Notes are peers, titles are names, and links are ties.
+
+| You write | You get |
+| --- | --- |
+| `[[Peers]]` | a tie in `>Links` |
+| `[[>Inspires, Peers]]` | a tie in `>Inspires` |
+| `[[>Inspires, >Cites, Peers]]` | a tie in each |
+| `#Model` or `[[>Model]]` | this note, placed in `>Model` |
+
+A context's schemites apply to these ties. A link that breaks a rule stays in the text, but makes no tie, and the note says why. Importing a folder or an Obsidian vault makes a Contained context, with its subfolders as peers.
+
+The notebook and the terminal keep separate communities, each saved in your browser. Back up the notebook from its menu.
 
 ## Run it on an Ubuntu server, with automatic updates
 
@@ -36,8 +51,9 @@ What you make in Condex is saved in your browser, for the address you open it at
 ## Files
 
 - `condex.js`: the model and the shell
+- `notes.html`, `notes.js`: the notebook's screen, and how notes and links become peers and ties
 - `git.js`: reads Git repositories into Condex
 - `index.html`: the screen and the live graph
 - `server.js`: serves the page and fetches repositories
-- `test.js`: run with `node test.js`
+- `test.js`: run with `node test.js`, which also runs `notes-test.js`
 - `install.sh`, `update.sh`: the server setup and its updates
