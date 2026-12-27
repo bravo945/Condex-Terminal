@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Condex list explorer</title>
+<meta name="claude:search" content="A markdown notebook without folders, explored through a List-Instance-Interface (LII). A path bar with autofill names the contexts and note you are in, a list shows the notes there, a side column shows the related contexts they are tied to, and tabs and checkpoints keep places at hand. Dark screen with full-width rows and coloured rings. Also: list view, file explorer, Obsidian-like app, linked notes, Condex.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Shantell+Sans:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#121212;--pit:#1b1b1b;--line:#333;--ink:#ececec;--dim:#a3a3a3;--orange:#e08a2c;--blue:#6db3f2;--green:#6cc784;--red:#ff7a70;
+--body:'Atkinson Hyperlegible',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;--hand:'Shantell Sans','Comic Sans MS',cursive}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--pit);border:1px solid var(--line);border-radius:6px;min-height:44px;min-width:44px;padding:0 12px;font-size:15px;cursor:pointer}
+button:hover{border-color:var(--dim)}button:disabled{opacity:.4;cursor:default}
+button.main{background:var(--orange);border-color:var(--orange);color:#121212;font-weight:700}
+button.bare{background:none;border:0;padding:0 6px;color:var(--blue)}button.bare:hover{text-decoration:underline}
+[aria-pressed=true]{background:#333;border-color:var(--ink)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 12px;min-height:44px;font-size:16px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr) 300px;overflow:hidden}
+body.side{grid-template-columns:minmax(0,1fr) 300px 320px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:10px 16px;background:#161616}
+#where{position:relative;flex:0 1 780px}#path{width:100%;background:#2f2f2f;border-color:transparent;font:16px var(--mono);text-overflow:ellipsis}
+#undo{margin-left:auto}
+#auto{position:absolute;z-index:9;top:calc(100% + 4px);left:0;right:0;max-height:min(400px,60vh);overflow:auto;background:var(--pit);border:1px solid var(--dim);border-radius:6px;padding:4px;box-shadow:0 8px 24px #000a}
+#auto button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;min-height:42px;padding:0 10px}#auto [aria-selected=true]{background:#333}#auto small{margin-left:auto;color:var(--dim);font-size:14px;flex:none}#auto p{margin:0;padding:8px 10px;color:var(--red);font-size:15px}
+main{grid-area:2/1;display:flex;flex-direction:column;min-height:0;position:relative}
+#list{flex:1;overflow-y:auto;padding:6px 20px 20px 16px;overscroll-behavior:contain}
+.head{display:flex;align-items:center;gap:4px 10px;min-height:48px;color:var(--dim);font-size:15px}.head span{margin-right:auto}.head select{font-size:15px;background:none}.head label{white-space:nowrap}
+ul.rows{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+.inst{display:flex;align-items:center;background:#262626;padding-left:calc(var(--d,0)*30px)}.inst:hover,.inst:focus-within{background:#303030}
+.open{flex:1;display:flex;align-items:center;gap:20px;min-height:50px;background:none;border:0;border-radius:0;padding:0 14px;text-align:left;font-size:19px;min-width:0}
+.open b{font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.open small{margin-left:auto;color:var(--dim);font-size:14px;flex:none}
+.ring{flex:none;width:26px;height:26px;border-radius:50%;background:var(--r);-webkit-mask:radial-gradient(closest-side,#0000 64%,#000 68%);mask:radial-gradient(closest-side,#0000 64%,#000 68%)}
+.star{background:none;border:0;color:#858585;border-radius:0;padding:0;flex:none}.star:hover{color:var(--ink)}.star[aria-pressed=true]{background:none;color:var(--orange)}.star[aria-pressed=true] svg{fill:currentColor}
+aside{min-height:0;overflow-y:auto;padding:10px 16px 20px}
+#rel{grid-area:2/2/4/3}#side{grid-area:2/3/4/4;background:#1b1b1b;border-left:1px solid var(--line)}
+aside h2{font:700 20px/1.3 var(--hand);text-align:center;margin:8px 0 10px;padding-bottom:8px;border-bottom:1px solid #525252}
+aside .inst{background:#353538}aside .inst:hover,aside .inst:focus-within{background:#434347}aside .open{min-height:44px;font-size:16px;gap:10px;padding:0 4px 0 12px}aside .ring{width:18px;height:18px}aside .star{min-width:40px}aside li.dim{text-align:center}aside .open small{padding-right:6px}
+#side .top{display:grid;grid-template-columns:44px 1fr 44px}#side .top h2{grid-column:2;border:0;padding:0}
+footer{grid-area:3/1;display:flex;gap:8px;padding:8px 16px;background:#161616;align-items:center}
+#tabs{display:flex;gap:7px;overflow-x:auto;scrollbar-width:thin;align-items:center;flex:0 1 auto}
+.tab{flex:0 0 auto;display:flex;align-items:center;background:#434347;border-radius:12px;max-width:230px}.tab button{background:none;border:0}.tab .go{display:flex;align-items:center;gap:8px;padding:0 4px 0 14px;font-size:16px;flex:1}.tab .go span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tab .ring{width:20px;height:20px}
+.tab .shut{min-width:34px;padding:0;color:#c4c4c4}.tab .shut:hover{color:#fff}.tab.only .go{padding-right:14px}
+.tab.on{background:var(--orange);color:#121212}.tab.on .ring{background:#121212}.tab.on .shut{color:#121212}
+#ckb{margin-left:auto;background:#434347;border-radius:12px;flex:none}#ckb[aria-expanded=true]{border-color:var(--ink)}
+.arr{color:var(--c);font:600 18px var(--mono);width:22px;flex:none;text-align:center;margin-left:10px}.group{margin-top:10px}.group b{font-family:var(--hand);font-size:17px}
+#about .inst .bare{padding:0}
+#note{display:flex;flex-direction:column;min-height:0;flex:1}
+#bar{display:flex;gap:8px;align-items:center;padding:12px 20px 0}
+#title{flex:1;font:700 25px/1.2 var(--hand);background:none;border-color:transparent;padding:0;height:44px}#title:hover{border-bottom-color:var(--line)}
+#scroll{flex:1;overflow-y:auto;padding:4px 20px 28px;overscroll-behavior:contain}
+#scroll>*{max-width:44rem}
+#text{display:block;width:100%;resize:none;border:0;outline:0;background:none;padding:12px 0;font:16px/1.65 var(--mono);min-height:45vh;overflow:hidden}
+#read{overflow-wrap:anywhere;padding:8px 0 16px;min-height:120px}
+#read :is(h1,h2,h3,h4,h5,h6){font:700 21px/1.25 var(--hand);color:inherit;margin:1.3em 0 .4em;white-space:normal}#read h1{font-size:25px}#read :is(h3,h4,h5,h6){font-size:18px}
+#read p{margin:.7em 0;white-space:pre-line}#read :is(ul,ol){padding-left:1.5em;margin:.6em 0}#read li{margin:.25em 0}#read li.task{list-style:none;margin-left:-1.5em;display:grid;grid-template-columns:28px minmax(0,1fr)}#read .task input{width:18px;height:18px;min-height:0;margin:4px 0 0;accent-color:var(--orange)}
+#read a{color:var(--blue)}#read a[data-id],#read a[data-ctx],#read a[data-new]{cursor:pointer;text-decoration:underline;text-decoration-color:var(--c,var(--blue));text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
+#read a[data-ctx]{color:var(--c);text-decoration:none}#read a[data-new]{color:var(--dim);text-decoration-style:dashed}
+code,pre{font-family:var(--mono);font-size:.88em}#read code{background:#262626;border-radius:4px;padding:.1em .35em}#read pre{background:var(--pit);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto}#read pre code{background:none;padding:0}
+#read blockquote{margin:.8em 0;padding:2px 16px;background:var(--pit);border-radius:6px;color:#cfcfcf}#read mark{background:#5b4716;color:inherit}#read img{max-width:100%}#read hr{border:0;border-top:1px solid var(--line)}
+.embed{display:block;border:1px solid var(--line);border-radius:6px;padding:4px 14px;margin:.6em 0;background:var(--pit)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:15px}th,td{padding:7px 14px 7px 0;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+#about h2,#list h2{font:700 17px/1.3 var(--hand);margin:22px 0 6px}
+#about{border-top:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.row input{flex:1 1 120px}
+.link{display:flex;align-items:center;width:100%;gap:8px;text-align:left;background:none;border:0;padding:0;min-height:40px;font-size:16px}.link:hover b,.link:focus-visible b{text-decoration:underline}.link b{font-weight:400;overflow-wrap:anywhere;flex:0 1 auto}.link small{flex:0 100 auto}#hits .link b{flex:none;max-width:65%}.link small{color:var(--dim);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tie{display:flex;align-items:center}.tie .link{flex:1}.arr{color:var(--c);font:600 16px var(--mono);width:20px;flex:none}
+.tag{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:6px;padding-left:10px;font-size:15px}.tag button{border:0;background:none;color:var(--dim)}
+#warn p{margin:6px 0;padding:8px 12px;border-radius:6px;background:#3a1f1c;font-size:15px}#warn p.soft{background:#33290f}
+.rule{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}.rule input{width:20px;height:20px;min-height:0;margin:3px 0 0;flex:none;accent-color:var(--orange)}.rule small{display:block;font-size:14px;color:var(--dim)}
+#pop{position:absolute;z-index:5;background:var(--pit);border:1px solid var(--dim);border-radius:6px;padding:4px;width:min(300px,90%);max-height:240px;overflow:auto;box-shadow:0 8px 24px #000a}
+#pop button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;min-height:38px;padding:0 10px}#pop [aria-selected=true]{background:#333}
+dialog{background:var(--pit);color:var(--ink);border:1px solid var(--dim);border-radius:10px;padding:18px;width:min(560px,calc(100vw - 32px));max-height:min(80vh,720px)}dialog::backdrop{background:#000a}
+dialog h2{font:700 21px/1.2 var(--hand);margin:0 0 12px}dialog label{display:block;margin:10px 0 4px;font-size:15px}dialog input,dialog select,dialog textarea{width:100%}dialog .rule input{width:20px}dialog .end{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+dialog p{margin:8px 0}
+#chain{font:14px/1.5 var(--mono);color:var(--green);margin:10px 0 0;overflow-wrap:anywhere}#next{display:flex;gap:4px;overflow-x:auto;padding:6px 0}#next button{flex:none;font-family:var(--mono);color:var(--green)}
+#toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:var(--ink);color:#121212;border-radius:6px;padding:10px 16px;font-size:15px;z-index:20;max-width:calc(100vw - 32px)}
+#scroll>#about{max-width:none}#scroll>#text{max-width:44rem}
+#toast{bottom:84px}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--c);display:inline-block;flex:none}.dim{color:var(--dim)}.ctx{color:var(--orange)}.open:focus-visible,.star:focus-visible{outline-offset:-3px}
+@media(max-width:1180px){body.side{grid-template-columns:minmax(0,1fr) 300px}#side{grid-area:2/2/4/3;z-index:6}.wide{display:none}}
+@media(max-width:860px){
+ body,body.side{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}header{flex-wrap:wrap}#where{flex:1 0 100%}
+ #rel{grid-area:2/1;display:flex;align-items:center;gap:10px;padding:8px 16px 0;overflow:visible}#rel h2{font-size:15px;line-height:1.15;border:0;padding:0;margin:0;text-align:left;flex:none;width:68px}#related{display:flex;overflow-x:auto;scrollbar-width:thin}#related li{flex:none;max-width:240px}
+ main{grid-area:3/1}footer{grid-area:4/1}#side{grid-area:3/1/4/2;width:min(320px,100%);justify-self:end}
+ .open{gap:14px}.open .ring{width:22px;height:22px}#list{padding-inline:12px}
+}
+@media(max-width:480px){.head label{display:none}#ckb{padding:0 10px}.head{gap:2px}.inst{padding-left:calc(var(--d,0)*18px)}.open{font-size:17px}}
+</style>
+</head>
+<body>
+<svg hidden><defs>
+<symbol id="s-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="s-fwd" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="s-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></symbol><symbol id="s-new" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="s-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a6 6 0 010 12h-3"/></symbol><symbol id="s-more" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></symbol>
+<symbol id="s-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+<symbol id="s-star" viewBox="0 0 24 24"><path d="M12 4l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></symbol>
+</defs></svg>
+<header>
+<h1 class="sr">Condex notes, list explorer</h1>
+<div id="where"><input id="path" aria-label="Path" role="combobox" aria-expanded="false" aria-controls="auto" autocomplete="off" autocapitalize="off" spellcheck="false" title="Path (Ctrl+L)"><div id="auto" role="listbox" aria-label="Places" hidden></div></div>
+<button id="back" type="button" aria-label="Back" title="Back (Alt+Left)"><svg class="i"><use href="#s-back"/></svg></button>
+<button id="fwd" type="button" aria-label="Forward" title="Forward (Alt+Right)"><svg class="i"><use href="#s-fwd"/></svg></button>
+<button id="undo" type="button" aria-label="Undo"><svg class="i"><use href="#s-undo"/></svg></button>
+<button id="find" type="button" aria-label="Search" title="Search (Ctrl+K)"><svg class="i"><use href="#s-find"/></svg></button>
+<button id="new" type="button" aria-label="New note"><svg class="i"><use href="#s-new"/></svg> <span class="wide">New note</span></button>
+<button id="more" type="button" aria-label="Menu"><svg class="i"><use href="#s-more"/></svg></button>
+</header>
+<aside id="rel" aria-labelledby="relh"><h2 id="relh">Related contexts</h2><ul class="rows" id="related"></ul></aside>
+<main>
+<div id="list"></div>
+<div id="note" hidden>
+<div id="bar"><input id="title" aria-label="Title" autocomplete="off"><span id="tstar"></span><button id="mode" type="button" title="Ctrl+E">Edit</button><button id="shut" type="button" aria-label="Close note" title="Back to the list of its context"><svg class="i"><use href="#s-x"/></svg></button></div>
+<div id="scroll"><div id="warn"></div><textarea id="text" aria-label="Markdown" spellcheck="true" hidden></textarea><article id="read"></article><section id="about"></section></div>
+<div id="pop" role="listbox" hidden></div>
+</div>
+</main>
+<footer><div id="tabs" aria-label="Tabs"></div><button id="ckb" type="button" aria-expanded="false" aria-controls="side">Checkpoints</button></footer>
+<aside id="side" aria-labelledby="sideh" hidden><div class="top"><h2 id="sideh">Checkpoints</h2><button type="button" class="star" id="ckx" aria-label="Close checkpoints"><svg class="i"><use href="#s-x"/></svg></button></div><ul class="rows" id="marks"></ul><p id="markhint" class="dim">Star a note or a context to keep it here.</p></aside>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<input id="files" type="file" accept=".md,.markdown,.txt,.json" multiple hidden><input id="folder" type="file" webkitdirectory multiple hidden>
+<script src="condex.js"></script>
+<script src="notes.js"></script>
+<script>
+(async () => {
+// What the sample notes say differently here, where there is no graph
+const LII = {
+  'Start here': `This notebook is a small Condex. Every note is a **peer**, and there are no folders. What holds the notes together is the ties between them, and each tie belongs to a context.
+
+This version is explored through a List-Instance-Interface. Try these first:
+
+- [ ] Open >Model under **Related contexts**, then press + beside another context to see the notes in both
+- [ ] Click the path and type \`>\` for a context or \`'\` for a note
+- [ ] Follow a note to the ones it is tied to, listed below its text
+- [ ] Star a note or a context, then open **Checkpoints**
+- [ ] Hold Ctrl, or Cmd on a Mac, and click a row to open it in a new tab
+
+A note's circle takes the colours of the contexts it is in.
+
+The ideas behind it are in [[Condex]]. What the notebook taught us about the model is in [[What this app shows]].`,
+  'Condex': t => t.replace('to see them drawn as a tree', 'to see them listed as a tree'),
+  'ABSURDOS': t => t.replace('from the ground beneath the graph', 'from the menu'),
+};
+const at = (ctxs, peer = null) => ({ peer, ctxs });
+let tabs = [], cur = 0;
+const park = () => { if (tabs.length) { const { loc, trail, ahead } = nb.c; tabs[cur] = { loc, trail: trail.slice(-50), ahead: ahead.slice(-50) }; } };
+const $ = i => document.getElementById(i), esc = Notebook.esc, KEY = 'condex-notes-1', wideHover = matchMedia('(hover:hover)'), still = matchMedia('(prefers-reduced-motion:reduce)');
+const COLORS = ['#e08a2c', '#6db3f2', '#6cc784', '#e58bd0', '#f0d264', '#a99bff', '#5fd6cf', '#ff8f7d'];
+const color = id => id === nb.linksCtx ? '#a8a8a8' : COLORS[(+id.split('-')[1] - 7 + 800) % 8];
+const pref = { get(k, d) { try { return JSON.parse(localStorage.getItem(KEY + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} } };
+
+// ---------- keeping it, in this browser. The graph notebook at /notes keeps the same notes ----------
+const disk = await new Promise(ok => { try { const q = indexedDB.open(KEY, 1); q.onupgradeneeded = () => q.result.createObjectStore('state'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); setTimeout(ok, 3000, null); } catch { ok(null); } });
+const get = k => new Promise((ok, no) => { const q = disk.transaction('state').objectStore('state').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+let nb = null, seen = null, warned = false, lost = '';
+try { const s = disk && await get('now'); if (s) { try { nb = new Notebook(JSON.parse(s)); seen = JSON.parse(await get('lii') || 'null'); } catch (e) { lost = s; } } } catch {}
+const first = () => { nb = Notebook.sample(LII); const c = nb.c, id = n => nb.search(n).named[0].id, cx = n => nb.look().ctx.get(n); c.s.marks = [id('Condex'), cx('open questions')]; c.loc = at([nb.home]); return { cur: 0, tabs: [at([nb.home]), at([cx('parts')]), at([nb.home], id('Start here'))].map(loc => ({ loc, trail: [], ahead: [] })) }; };
+if (!nb) seen = first();
+const other = 'BroadcastChannel' in self ? new BroadcastChannel(KEY) : null; // another tab saved: show its version
+if (other) other.onmessage = async () => { if (dirty) return; try { const { loc, trail, ahead } = nb.c, m = new Notebook(JSON.parse(await get('now'))); Object.assign(m.c, { loc, trail, ahead }); m.c.fixLoc(); nb = m; refresh(); } catch {} };
+function put(k, v) { return new Promise((ok, no) => { const tx = disk.transaction('state', 'readwrite'); tx.objectStore('state').put(v, k); tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error); }); }
+let keepT = 0;
+function keep() { clearTimeout(keepT); keepT = setTimeout(store, 150); }
+async function store() {
+  clearTimeout(keepT); try { if (lost) { await put('unread', lost); lost = ''; } await put('now', JSON.stringify(nb.save())); park(); await put('lii', JSON.stringify({ cur, tabs })); other?.postMessage(1); warned = false; }
+  catch { if (!warned) { warned = true; toast('This browser couldn’t save your notes. Copy a backup from the menu before you close the page.', 9000); } }
+}
+
+// ---------- small helpers ----------
+let toastT = 0;
+function toast(t, ms = 3500) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, ms); }
+const attempt = fn => { try { return fn() ?? true; } catch (e) { toast(e.message, 6000); return null; } };
+const dot = id => `<i class="dot" style="--c:${color(id)}"></i>`;
+const X = '<svg class="i"><use href="#s-x"/></svg>', plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? '' : 's'}`;
+function dialog(html, ready) { const d = $('dlg'); $('toast').hidden = true; d.innerHTML = html; d.onclick = e => { if (e.target === d || e.target.closest('[data-shut]')) d.close(); }; if (!d.open) d.showModal(); d.scrollTop = 0; ready(d); }
+const confirmBox = (title, body, word, yes) => dialog(`<h2>${esc(title)}</h2><p>${esc(body)}</p><div class="end"><button type="button" data-shut>Cancel</button><button type="button" class="main" id="yes">${esc(word)}</button></div>`, d => { d.querySelector('#yes').onclick = () => { d.close(); yes(); }; });
+
+// ---------- the note ----------
+let editing = pref.get('edit', false), dirty = false, typeT = 0, shown = null;
+const here = () => nb.c.loc.peer;
+const commit = caret => { clearTimeout(typeT); if (!dirty || !shown) return; dirty = false; const id = shown; if (!nb.c.get(id) || nb.c.get(id).gone) return; attempt(() => nb.write(id, $('text').value, caret)); keep(); };
+const grow = () => { const t = $('text'), s = $('scroll'), y = s.scrollTop; t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; s.scrollTop = y; };
+const go = fn => { commit(); nb.c.loc.y = pane().scrollTop; fn(); refresh(); };
+function openNote(id, edit) { go(() => { nb.open(id); if (edit !== undefined) editing = edit; }); if (editing && edit) { $('text').focus({ preventScroll: true }); } }
+const through = ctxs => { go(() => nb.c.go({ peer: null, ctxs })); }; // to the context itself, not the note seen through it
+function linkHtml(from) {
+  const L = nb.look();
+  return l => {
+    const ids = l.ctxs.map(n => { try { return nb.ctxId(n, false, L); } catch { return null; } }), c = ids.find(Boolean), style = c ? ` style="--c:${color(c)}"` : '';
+    if (!l.target) return c ? `<a role="link" tabindex="0" data-ctx="${c}"${style}>${l.tag ? '#' : '>'}${esc(l.show || l.ctxs.join(', >'))}</a>` : esc((l.tag ? '#' : '>') + l.ctxs.join(', >'));
+    const to = nb.find(l.target, from, L), name = esc(l.show || (to && /^P-\d+$/i.test(l.target) ? nb.label(to.id) : l.target));
+    return to ? `<a role="link" tabindex="0" data-id="${to.id}"${style} title="${esc((l.ctxs.length ? l.ctxs.map(x => '>' + x).join(', ') : '>Links') + ', ' + to.id)}">${name}</a>` : `<a role="link" tabindex="0" data-new="${esc(l.target)}" title="Make this note">${name}</a>`;
+  };
+}
+function drawRead() {
+  const id = here(), link = linkHtml(id);
+  const embed = l => { const to = l.target && nb.find(l.target, id, nb.look()); return to && to.id !== id ? `<span class="embed">${link(l)}${Notebook.render(nb.text(to.id), { link: linkHtml(to.id) })}</span>` : link(l); };
+  $('read').innerHTML = Notebook.render(nb.text(id), { link, embed, tasks: true }) || '<p class="dim">Nothing written yet.</p>';
+}
+function drawAbout() {
+  const id = here(), x = nb.c.get(id), names = nb.c.names(id), ties = nb.tiesOf(id), props = nb.propsOf(id), files = (x.props.Media || []).filter(f => f !== nb.media(id));
+  $('warn').innerHTML = (nb.refused.get(id) || []).map(r => `<p${r.soft ? ' class="soft"' : ''}><b>${esc(r.words)}</b>: ${esc(r.why)}</p>`).join('');
+  const how = e => e.here && e.there ? 'written in both' : e.here ? 'written here' : e.there ? 'written there' : 'by hand';
+  const tie = (c, e) => `<li class="inst"><span class="arr" style="--c:${color(c)}" title="${e.other === c ? '' : e.arrow ? e.out ? 'To' : 'From' : 'Both ways'}">${e.other === c ? '' : e.arrow ? e.out ? '→' : '←' : '—'}</span>${body(e.other, how(e), e.other === c ? 'This note is in it' : undefined)}${e.t.hand || !e.t.via ? `<button type="button" class="bare" data-untie="${e.t.id}" aria-label="Untie ${esc(nb.label(e.other))}">${X}</button>` : ''}${e.other === c ? '' : star(e.other)}</li>`;
+  // The contexts in the path come first. A note's own place in a context is under Related contexts, unless it was put there by hand
+  const cs = nb.c.loc.ctxs, groups = ties.map(([c, l]) => [c, l.filter(e => e.other !== c || e.t.hand || !e.t.via)]).filter(g => g[1].length).sort((a, b) => cs.includes(b[0]) - cs.includes(a[0]));
+  $('about').innerHTML = `<div class="row"><h2 style="margin-right:auto">Tied to this note</h2><button type="button" class="bare" id="handtie">Tie by hand</button></div>`
+    + (groups.length ? groups.map(([c, l]) => `<button type="button" class="link group" data-ctx="${c}">${dot(c)}<b>&gt;${esc(nb.label(c))}</b></button><ul class="rows">${l.map(e => tie(c, e)).join('')}</ul>`).join('') : '<p class="dim">Nothing yet. Write [[ in the note to tie it to another.</p>')
+    + `<h2>Names</h2><div class="row">${names.map((n, i) => i ? `<span class="tag">${esc(n)}<button type="button" data-unname="${esc(n)}" aria-label="Remove ${esc(n)}">${X}</button></span>` : `<span class="tag" style="padding:9px 12px">${esc(n)}</span>`).join('') || '<span class="dim">None, only its ID</span>'}<button type="button" class="bare" id="addname">Add a name</button></div>`
+    + `<h2>Properties</h2>${props.map(p => `<div class="tie"><span style="flex:1"><span class="dim">${esc(p.d.name)}</span>&ensp;${esc(p.show)}</span><button type="button" class="bare" data-prop="${p.d.id}" aria-label="Change ${esc(p.d.name)}">Change</button><button type="button" class="bare" data-unprop="${p.d.id}" aria-label="Remove ${esc(p.d.name)}">${X}</button></div>`).join('')}${files.map(f => `<div class="dim">Media: ${esc(f.name)}, ${esc(f.mime)}</div>`).join('')}<button type="button" class="bare" id="addprop">Add a property</button>`
+    + `<p class="dim" style="font-size:14px">${id}, made ${new Date(x.created).toLocaleString()}, changed ${new Date(x.modified).toLocaleString()}</p><div class="row"><button type="button" id="copymd">Copy markdown</button><button type="button" id="abs">Absolve</button></div>`;
+}
+function drawNote() {
+  const id = here(); $('note').hidden = !id; $('list').hidden = !!id; closePop();
+  if (!id) { shown = null; return drawList(); }
+  const fresh = shown !== id; shown = id;
+  if (document.activeElement !== $('title') || fresh) $('title').value = nb.c.names(id)[0] || ''; $('title').placeholder = id;
+  $('text').hidden = !editing; $('read').hidden = editing; $('mode').textContent = editing ? 'Read' : 'Edit';
+  if (editing) { if (!dirty && $('text').value !== nb.text(id)) $('text').value = nb.text(id); grow(); } else drawRead();
+  drawAbout();
+}
+// ---------- instances: a circle and a name ----------
+// A peer's circle is split between the contexts it is in. A context's circle is one colour, and its name starts with >
+const inside = id => nb.contexts().filter(x => x.id !== nb.linksCtx && nb.c.isIn(x.id, id));
+function ring(id) {
+  const cs = !id ? [] : id[0] === 'C' ? [id === nb.home ? '#ececec' : color(id)] : inside(id).map(x => color(x.id)), n = cs.length;
+  return `<i class="ring" style="--r:${n ? `conic-gradient(${cs.map((c, i) => `${c} ${i * 100 / n}% ${(i + 1) * 100 / n}%`).join()})` : '#a8a8a8'}"></i>`;
+}
+const isCtx = id => id[0] === 'C', full = id => (isCtx(id) ? '>' : '') + nb.label(id), marked = id => id === nb.home || (nb.c.s.marks || []).includes(id);
+const body = (id, extra = '', words = full(id)) => `<button type="button" class="open" data-${isCtx(id) ? 'ctx' : 'id'}="${id}">${ring(id)}<b>${esc(words)}</b><small>${esc(extra)}</small></button>`;
+const star = id => `<button type="button" class="star" data-mark="${id}" aria-pressed="${marked(id)}" aria-label="Checkpoint ${esc(full(id))}" title="${marked(id) ? 'Remove from checkpoints' : 'Add to checkpoints'}"><svg class="i"><use href="#s-star"/></svg></button>`;
+function mark(id) { // checkpoints are kept with the notes, so backups hold them and Undo covers them
+  commit(); const had = marked(id); attempt(() => nb.act(had ? 'removing a checkpoint' : 'adding a checkpoint', () => { const s = nb.c.s, l = s.marks || []; s.marks = had ? l.filter(x => x !== id) : [...l, id]; })); refresh();
+}
+
+// ---------- the list: what is in the path ----------
+let most = 200, sort = pref.get('sort', 'name');
+const byName = (a, b) => nb.label(a).localeCompare(nb.label(b), undefined, { numeric: true, sensitivity: 'base' });
+const tieCount = id => nb.c.ends(id).filter(t => t.b !== t.ctx && !nb.c.get(t.ctx).core && t.b !== Condex.ABSURDOS).length;
+function ordered() { // [id, depth]
+  const ids = nb.here(), cs = nb.c.loc.ctxs;
+  if (sort === 'changed') return ids.sort((a, b) => nb.c.get(b).modified.localeCompare(nb.c.get(a).modified)).map(id => [id, 0]);
+  if (sort === 'ties') { const n = new Map(ids.map(id => [id, tieCount(id)])); return ids.sort((a, b) => n.get(b) - n.get(a) || byName(a, b)).map(id => [id, 0]); }
+  ids.sort(byName); if (cs.length > 1 || !nb.c.has(cs[0], 'Contained')) return ids.map(id => [id, 0]);
+  const kids = new Map(), out = []; for (const id of ids) { const p = nb.c.parent(id, cs[0]) || ''; kids.set(p, [...(kids.get(p) || []), id]); } // a folder tree keeps its shape
+  const walk = (p, d) => { for (const id of kids.get(p) || []) { out.push([id, d]); walk(id, d + 1); } }; walk('', 0); return out;
+}
+function drawList() {
+  const cs = nb.c.loc.ctxs, home = cs[0] === nb.home, one = cs.length === 1 && !home ? nb.c.get(cs[0]) : null, all = ordered();
+  $('list').innerHTML = `<div class="head"><span>${plural(all.length, 'note')}${cs.length > 1 ? ' in all of these contexts' : ''}</span>${one ? `${star(one.id)}<button type="button" class="bare" id="setup">Rules and name</button>` : ''}<label for="sort">Sort by</label><select id="sort">${[['name', 'Name'], ['changed', 'Last changed'], ['ties', 'Most ties']].map(([v, t]) => `<option value="${v}"${v === sort ? ' selected' : ''}>${t}</option>`).join('')}</select></div>`
+    + (all.length ? `<ul class="rows">${all.slice(0, most).map(([id, d]) => `<li class="inst" style="--d:${Math.min(d, 8)}">${body(id, sort === 'changed' ? new Date(nb.c.get(id).modified).toLocaleDateString() : plural(tieCount(id), 'tie'))}${star(id)}</li>`).join('')}</ul>` : `<p class="dim">${cs.length > 1 ? 'No note is in all of these contexts.' : 'No notes here yet.'}</p><button type="button" id="makeone">Make one here</button>`)
+    + (all.length > most ? `<button type="button" id="more200">Show ${Math.min(200, all.length - most)} more</button>` : '');
+}
+function drawRelated() { // the other contexts these peers are tied to, with how many of them each holds
+  const { ctxs, peer } = nb.c.loc, ids = peer ? [peer] : nb.here(), alone = !peer && ctxs[0] === nb.home;
+  const l = nb.contexts().filter(x => !ctxs.includes(x.id)).map(x => ({ id: x.id, n: ids.filter(id => nb.c.isIn(x.id, id)).length })).filter(x => x.n).sort((a, b) => b.n - a.n);
+  $('related').innerHTML = l.map(({ id, n }) => `<li class="inst">${body(id, peer ? '' : n)}${alone ? '' : `<button type="button" class="star" data-narrow="${id}" aria-label="Add ${esc(full(id))} to the path" title="Add to the path"><svg class="i"><use href="#s-new"/></svg></button>`}</li>`).join('') || `<li class="dim">${ids.length ? 'No others' : 'None'}</li>`;
+}
+function drawMarks() {
+  $('marks').innerHTML = `<li class="inst">${body(nb.home, 'Origin')}</li>` + (nb.c.s.marks || []).filter(id => nb.c.get(id) && !nb.c.get(id).gone).map(id => `<li class="inst">${body(id)}${star(id)}</li>`).join('');
+  $('markhint').hidden = !!(nb.c.s.marks || []).length;
+}
+const press = e => {
+  const id = here(), b = e.target.closest('[data-id],[data-ctx],[data-new],[data-untie],[data-unname],[data-prop],[data-unprop],button,input'); if (!b) return; const d = b.dataset;
+  if (d.line !== undefined) { attempt(() => nb.write(id, Notebook.tick(nb.text(id), +d.line))); return refresh(); }
+  if (d.mark) return mark(d.mark); if (d.narrow) return go(() => nb.step(d.narrow));
+  if ((d.id || d.ctx) && (e.ctrlKey || e.metaKey || e.button === 1)) return openTab(() => d.id ? nb.open(d.id) : nb.c.go(at([d.ctx])), true);
+  if (d.id) return openNote(d.id); if (d.ctx) return through([d.ctx]);
+  if (d.new) return makeNote(d.new); 
+  const act = fn => go(() => attempt(fn));
+  if (d.untie) return act(() => nb.untie(d.untie)); if (d.unname) return act(() => nb.unalias(id, d.unname)); if (d.unprop) return act(() => nb.dropProp(id, d.unprop));
+  if (d.prop || b.id === 'addprop') return propBox(id, d.prop);
+  if (b.id === 'handtie') return tieBox(id); if (b.id === 'addname') return askName('Add a name', '', 'Add', n => nb.alias(id, n), 'Links can use any of a note’s names.');
+  if (b.id === 'copymd') { commit(); return copy(nb.text(id)); }
+  if (b.id === 'abs') { act(() => { const n = nb.label(id); nb.absolve(id); toast(`Absolved '${n}'. It keeps its ID, and you can bring it back from ABSURDOS.`, 6000); }); return; }
+  if (b.id === 'more200') { most += 200; return drawList(); } if (b.id === 'setup') return setupBox(nb.c.loc.ctxs[0]); if (b.id === 'makeone') return newNote();
+};
+for (const i of ['list', 'about', 'read', 'related', 'marks']) { $(i).onclick = press; $(i).onauxclick = e => { if (e.button === 1) press(e); }; }
+document.addEventListener('mousedown', e => { if (e.button === 1 && e.target.closest('[data-id],[data-ctx],[data-tab]')) e.preventDefault(); }); // no autoscroll
+$('read').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('a[tabindex]')) e.target.click(); };
+$('read').ondblclick = e => { if (!e.target.closest('a,input')) { editing = true; pref.set('edit', true); refresh(); $('text').focus(); } };
+$('list').onchange = e => { if (e.target.id === 'sort') { sort = e.target.value; pref.set('sort', sort); drawList(); $('sort').focus(); } };
+function setupBox(c) { // a context's rules and name
+  const x = nb.c.get(c), own = !x.fixed && !x.enumOf;
+  dialog(`<h2>${esc(full(c))}</h2>${Object.entries(Notebook.RULES).map(([r, t]) => `<label class="rule"><input type="checkbox" data-rule="${r}"${x.sch.includes(r) ? ' checked' : ''}><span>${r}<small>${t}</small></span></label>`).join('')}${own ? `<form><label for="cname">Name</label><input id="cname" autocomplete="off" value="${esc(x.name)}"><p class="dim">Contexts have only one name, so renaming one rewrites it in your notes.</p><button>Rename</button> <button type="button" id="absctx">Absolve this context</button></form>` : ''}<div class="end"><button type="button" data-shut>Close</button></div>`, d => {
+    d.querySelectorAll('[data-rule]').forEach(i => i.onchange = () => {
+      const r = i.dataset.rule, next = i.checked ? [...x.sch, r] : x.sch.filter(y => y !== r), bad = nb.wouldBreak(c, next), stuck = bad.find(b => !b.tie), set = () => { attempt(() => nb.setRules(c, next)); refresh(); setupBox(c); };
+      if (stuck) { i.checked = !i.checked; d.close(); return toast(`>${nb.label(c)} can’t be ${r} yet: ${stuck.why}`, 7000); }
+      if (!bad.length) return set();
+      confirmBox(`Make >${nb.label(c)} ${r}?`, `${plural(bad.length, 'tie')} would break and be cut. The words stay in your notes. The first: ${bad[0].why}`, 'Cut and continue', set);
+    });
+    if (!own) return;
+    d.querySelector('form').onsubmit = e => { e.preventDefault(); if (attempt(() => (nb.renameContext(c, d.querySelector('#cname').value), true))) { d.close(); refresh(); } };
+    d.querySelector('#absctx').onclick = () => {
+      d.close(); const L = nb.look(), used = nb.peers().some(p => Notebook.links(nb.text(p)).some(l => l.ctxs.some(n => { try { return nb.ctxId(n, false, L) === c; } catch { return false; } })));
+      if (used) return toast(`Notes still write to >${nb.label(c)}, so it would come straight back. Take it out of their text first.`, 7000);
+      go(() => attempt(() => nb.absolve(c)));
+    };
+  });
+}
+$('title').onchange = () => { const id = shown, v = $('title').value; if (!id) return; commit(); if (!attempt(() => (nb.rename(id, v), true))) $('title').value = nb.c.names(id)[0] || ''; refresh(); };
+$('title').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); if (editing) $('text').focus(); } };
+$('shut').onclick = () => go(() => nb.leave());
+$('mode').onclick = () => { commit(); editing = !editing; pref.set('edit', editing); refresh(); if (editing) $('text').focus({ preventScroll: true }); };
+$('text').oninput = () => { dirty = true; grow(); offer(); clearTimeout(typeT); typeT = setTimeout(() => { commit($('text').selectionStart); softRefresh(); }, 600); };
+$('text').onblur = () => { setTimeout(() => { if (document.activeElement !== $('text')) closePop(); }, 200); if (dirty) { commit(); softRefresh(); } else if (shown && nb.text(shown) === $('text').value) { attempt(() => nb.write(shown, $('text').value)); } };
+addEventListener('visibilitychange', () => { if (document.hidden) { commit(); store(); } });
+addEventListener('pagehide', () => { commit(); store(); });
+function softRefresh() { if (here() !== shown) return refresh(); drawAbout(); drawTop(); drawRelated(); drawTabs(); drawMarks(); keep(); }
+
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast('Copied.'); } catch { toast('The browser blocked copying.'); } }
+function makeNote(name) { const ctxs = nb.c.loc.ctxs; commit(); const id = attempt(() => nb.create(name, '', ctxs.filter(c => c !== nb.home))); if (id) openNote(id, true); }
+function newNote() { let n = 'Untitled'; const L = nb.look(); for (let i = 2; L.loose.has(n.toLowerCase()); i++) n = 'Untitled ' + i; makeNote(n); $('title').focus(); $('title').select(); }
+function askName(title, value, word, fn, note = '') { dialog(`<h2>${esc(title)}</h2><form><input id="askin" aria-label="Name" autocomplete="off" value="${esc(value)}">${note ? `<p class="dim">${esc(note)}</p>` : ''}<div class="end"><button type="button" data-shut>Cancel</button><button class="main">${esc(word)}</button></div></form>`, d => { const i = d.querySelector('input'); i.focus(); i.select(); d.querySelector('form').onsubmit = e => { e.preventDefault(); commit(); if (attempt(() => (fn(i.value), true))) { d.close(); refresh(); } }; }); }
+function propBox(id, pid) {
+  const p = nb.propsOf(id).find(p => p.d.id === pid), defs = nb.c.all('D').filter(d => !['Enum', 'Directorate'].includes(d.type));
+  dialog(`<h2>${p ? esc(p.d.name) : 'Add a property'}</h2><form>${p ? '' : `<label for="pn">Name</label><input id="pn" list="pdefs" autocomplete="off"><datalist id="pdefs">${defs.map(d => `<option value="${esc(d.name)}">`).join('')}</datalist><label for="pt">Type</label><select id="pt"><option>String</option><option>Num</option><option>Bool</option><option>Time</option></select>`}<label for="pv">Value</label><input id="pv" autocomplete="off" value="${p ? esc(p.v ?? '') : ''}"><p class="dim">A Bool is true or false. A Time is a date such as 2026-12-25, or now.</p><div class="end"><button type="button" data-shut>Cancel</button><button class="main">Save</button></div></form>`, d => {
+    const q = s => d.querySelector(s), n = q('#pn'); (n || q('#pv')).focus();
+    if (n) n.oninput = () => { const x = defs.find(x => x.name.toLowerCase() === n.value.trim().toLowerCase()); if (x) q('#pt').value = x.type; q('#pt').disabled = !!x; };
+    q('form').onsubmit = e => { e.preventDefault(); if (attempt(() => (nb.setProp(id, p ? p.d.name : n.value, p ? p.d.type : q('#pt').value, q('#pv').value), true))) { d.close(); refresh(); } };
+  });
+}
+function tieBox(a, b) {
+  const L = nb.look(), cs = nb.c.loc.ctxs, ctx = cs[0] === nb.home ? 'Links' : nb.label(cs[0]);
+  dialog(`<h2>Tie '${esc(nb.label(a))}'${b ? ` and '${esc(nb.label(b))}'` : ''}</h2><form>${b ? '' : `<label for="tb">To</label><input id="tb" list="tnames" autocomplete="off"><datalist id="tnames">${[...L.names.keys()].slice(0, 2000).map(n => `<option value="${esc(n)}">`).join('')}</datalist>`}<label for="tc">Context</label><input id="tc" list="tctx" autocomplete="off" value="${esc(ctx)}"><datalist id="tctx">${nb.contexts().map(c => `<option value="${esc(c.name)}">`).join('')}</datalist><p class="dim">This makes a tie without writing in either note. A new context name makes that context.</p><div class="end"><button type="button" data-shut>Cancel</button><button class="main">Tie</button></div></form>`, d => {
+    const q = s => d.querySelector(s); (q('#tb') || q('#tc')).focus();
+    q('form').onsubmit = e => { e.preventDefault(); if (attempt(() => { const to = b ? { id: b } : nb.find(q('#tb').value.trim(), a, L); if (!to) nb.fail(`Nothing is named '${q('#tb').value}'.`); nb.tie(a, to.id, q('#tc').value.trim().replace(/^>/, '')); return true; })) { d.close(); refresh(); } };
+  });
+}
+
+// ---------- finishing links as you type ----------
+let pop = null;
+function closePop() { pop = null; $('pop').hidden = true; }
+function offer() {
+  const t = $('text'), at = t.selectionStart, line = t.value.slice(t.value.lastIndexOf('\n', at - 1) + 1, at); let m, items, from;
+  if ((m = /\[\[((?:\s*>[^,\[\]|]+,)*)\s*(>?)([^\[\]|>,#]*)$/.exec(line))) {
+    const q = m[3].trim().toLowerCase(), ctx = !!m[2]; from = at - m[2].length - m[3].length;
+    if (ctx) items = nb.contexts().filter(c => c.name.toLowerCase().includes(q)).map(c => ({ html: dot(c.id) + esc(c.name), put: `>${c.name}, `, more: true }));
+    else { const L = nb.look(); items = [...L.names].filter(([n]) => n.toLowerCase().includes(q)).sort((a, b) => b[0].toLowerCase().startsWith(q) - a[0].toLowerCase().startsWith(q) || a[0].localeCompare(b[0])).flatMap(([n, ids]) => ids.map(id => ({ html: `${esc(n)} ${ids.length > 1 ? `<span class="dim">${id}</span>` : ''}`, put: ids.length > 1 ? `${id}|${n}]]` : `${n}]]`, id }))).filter(i => i.id !== shown); if (!q && !m[1]) items.unshift({ html: '<span class="ctx">&gt;</span> through a context', put: '>', more: true }); }
+  } else if ((m = /(?:^|[\s(])#(\p{L}[\p{L}\p{N}_-]*)$/u.exec(line))) { const q = m[1].toLowerCase(); from = at - m[1].length; items = nb.contexts().map(c => ({ c, put: c.name.replace(/ /g, '-') })).filter(x => /^\p{L}[\p{L}\p{N}_-]*$/u.test(x.put) && x.put.toLowerCase().startsWith(q) && x.put.toLowerCase() !== q).map(x => ({ html: dot(x.c.id) + esc(x.c.name), put: x.put + ' ' })); }
+  if (!items || !items.length) return closePop();
+  pop = { items: items.slice(0, 30), from, i: 0 };
+  // Measure where the caret is with a copy of the text
+  const g = document.createElement('div'), cs = getComputedStyle(t); for (const k of ['font', 'padding', 'width', 'lineHeight', 'letterSpacing']) g.style[k] = cs[k]; Object.assign(g.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', top: 0 });
+  g.textContent = t.value.slice(0, at); const s = document.createElement('span'); s.textContent = '\u200b'; g.append(s); $('note').append(g);
+  const tr = t.getBoundingClientRect(), nr = $('note').getBoundingClientRect(), x = tr.left - nr.left + s.offsetLeft, y = tr.top - nr.top + s.offsetTop; g.remove();
+  const p = $('pop'); p.hidden = false; drawPop(); p.style.left = Math.max(8, Math.min(x, nr.width - p.offsetWidth - 8)) + 'px'; p.style.top = (y + 30 + p.offsetHeight > nr.height ? Math.max(4, y - p.offsetHeight - 4) : y + 30) + 'px';
+}
+function drawPop() { $('pop').innerHTML = pop.items.map((x, i) => `<button type="button" role="option" aria-selected="${i === pop.i}" data-i="${i}">${x.html}</button>`).join(''); $('pop').children[pop.i].scrollIntoView({ block: 'nearest' }); }
+function take(i) {
+  const t = $('text'), it = pop.items[i]; let to = t.selectionStart; const after = t.value.slice(to, to + 2); if (it.put.endsWith(']]') && after === ']]') to += 2;
+  t.focus(); t.setSelectionRange(pop.from, to); if (!document.execCommand('insertText', false, it.put)) { t.setRangeText(it.put, pop.from, to, 'end'); t.oninput(); } if (!it.more) closePop();
+}
+$('pop').onpointerdown = e => { e.preventDefault(); const b = e.target.closest('button'); if (b) take(+b.dataset.i); };
+$('text').onkeydown = e => {
+  if (e.isComposing) return;
+  if (pop) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); pop.i = (pop.i + (e.key === 'ArrowDown' ? 1 : -1) + pop.items.length) % pop.items.length; return drawPop(); } if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); return take(pop.i); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return closePop(); } }
+  if (e.key === 'Enter' && !e.shiftKey) { // carry a list on to the next line
+    const t = e.target, at = t.selectionStart, st = t.value.lastIndexOf('\n', at - 1) + 1, m = /^(\s*)([-*+]|(\d+)[.)])( \[[ xX]\])? /.exec(t.value.slice(st, at)); if (!m || at !== t.selectionEnd) return; e.preventDefault();
+    if (m[0].length === at - st) { t.setSelectionRange(st, at); document.execCommand('delete'); } else document.execCommand('insertText', false, `\n${m[1]}${m[3] ? +m[3] + 1 + m[2].slice(-1) : m[2]}${m[4] ? ' [ ]' : ''} `);
+  }
+};
+
+// ---------- tabs: each holds a place and its own trail ----------
+function startTabs(s) { const c = nb.c; tabs = s && s.tabs && s.tabs.length ? s.tabs : [{ loc: c.loc, trail: c.trail, ahead: c.ahead }]; cur = s ? Math.min(s.cur || 0, tabs.length - 1) : 0; Object.assign(c, tabs[cur]); c.fixLoc(); }
+function toTab(i) { commit(); nb.c.loc.y = pane().scrollTop; park(); cur = i; Object.assign(nb.c, tabs[i]); nb.c.fixLoc(); refresh(); }
+function openTab(fn, behind) {
+  commit(); nb.c.loc.y = pane().scrollTop; park(); const was = cur; tabs.push({ loc: at(behind ? nb.c.loc.ctxs : [nb.home]), trail: [], ahead: [] }); cur = tabs.length - 1; Object.assign(nb.c, tabs[cur]);
+  if (fn) { fn(); nb.c.trail = []; } if (behind) { park(); cur = was; Object.assign(nb.c, tabs[cur]); } refresh(); $('tabs').lastElementChild.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function shutTab(i) { if (tabs.length < 2) return; commit(); park(); tabs.splice(i, 1); if (i < cur || cur === tabs.length) cur--; Object.assign(nb.c, tabs[cur]); nb.c.fixLoc(); refresh(); }
+function drawTabs() {
+  park(); const ok = id => id && nb.c.get(id) && !nb.c.get(id).gone, x = $('tabs').scrollLeft;
+  $('tabs').innerHTML = tabs.map(({ loc }, i) => { const cs = loc.ctxs.filter(ok), p = ok(loc.peer) ? loc.peer : null, name = p ? nb.label(p) : (cs.length ? cs : [nb.home]).map(full).join(', '); return `<div class="tab${i === cur ? ' on' : ''}${tabs.length < 2 ? ' only' : ''}"><button type="button" class="go" data-tab="${i}"${i === cur ? ' aria-current="true"' : ''} title="${esc(name)}">${ring(p || cs[0] || nb.home)}<span>${esc(name)}</span></button>${tabs.length < 2 ? '' : `<button type="button" class="shut" data-close="${i}" aria-label="Close ${esc(name)}">${X}</button>`}</div>`; }).join('') + `<button type="button" class="bare" data-add aria-label="New tab" title="New tab at the origin" style="color:var(--ink);flex:none"><svg class="i"><use href="#s-new"/></svg></button>`;
+  $('tabs').scrollLeft = x;
+}
+$('tabs').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset; if (d.close) shutTab(+d.close); else if (d.tab) toTab(+d.tab); else openTab(); $('tabs').querySelector('.on .go').focus(); };
+$('tabs').onauxclick = e => { const b = e.target.closest('[data-tab]'); if (b && e.button === 1) shutTab(+b.dataset.tab); };
+
+// ---------- checkpoints ----------
+function side(on) { $('side').hidden = !on; document.body.classList.toggle('side', on); $('ckb').setAttribute('aria-expanded', on); pref.set('side', on); }
+$('ckb').onclick = () => side($('side').hidden); $('ckx').onclick = () => { side(false); $('ckb').focus(); };
+
+$('marks').addEventListener('click', e => { if (innerWidth <= 1180 && e.target.closest('.open') && !e.ctrlKey && !e.metaKey) side(false); }); // where it covers the page
+
+// ---------- the path, and filling it in ----------
+let auto = null;
+const spell = id => isCtx(id) ? '>' + nb.label(id) : `'${nb.label(id)}'`;
+function readPath(v) { // contexts add up, in any order; a registry ID can stand for any part
+  const p = Notebook.readLink(v), L = nb.look(), c = nb.c, bad = m => { throw new Error(m); };
+  if (/^'[^']*'\s*\//.test(v.replace(/^(\s*>[^,']*('[^']*')?\s*,)*\s*/, ''))) bad('This explorer goes as far as the peer, not into its properties.');
+  const live = s => { const x = /^[PC]-\d+$/i.test(s) && c.get(s.toUpperCase()); return x && !x.gone ? x : null; }; let t = p.target;
+  const ctxs = p.ctxs.map(n => { const x = live(n) || c.get(L.ctx.get(n.toLowerCase()) || L.ctx.get(n.toLowerCase().replace(/[-_\s]+/g, ' '))); if (!x || x.k !== 'C') bad(`There is no context >${n}.`); if (x.core || x.name === 'Personal') bad(`>${x.name} is kept by Core.`); return x.id; });
+  if (t && live(t)?.k === 'C') { ctxs.push(live(t).id); t = null; }
+  if (!t) return ctxs.length ? { ctxs: [...new Set(ctxs)], peer: null } : bad('Type > for a context, or a note’s name.');
+  const hits = live(t) ? [live(t).id] : [...new Set(L.names.get(t) || L.loose.get(t.toLowerCase()) || [])]; if (!hits.length) bad(`Nothing is named '${t}'.`);
+  const near = hits.filter(id => ctxs.every(x => c.isIn(x, id))); if (!near.length) bad(`'${t}' is not in ${ctxs.filter(x => !c.isIn(x, hits[0])).map(full).join(' or ')}.`);
+  if (near.length > 1) bad(`${near.length} notes are named '${t}'. Pick one from the list, or use its ID.`);
+  return { ctxs: ctxs.length ? [...new Set(ctxs)] : null, peer: near[0] };
+}
+const visit = ({ ctxs, peer }) => { $('path').blur(); go(() => ctxs ? nb.c.go(at(ctxs, peer)) : nb.open(peer)); };
+function suggest() {
+  const v = $('path').value, L = nb.look(), c = nb.c, done = []; let rest = v, m, kept = '';
+  const find = n => { const id = L.ctx.get(n.trim().toLowerCase()); return id && !c.get(id).core && c.get(id).name !== 'Personal' ? id : null; };
+  while ((m = /^\s*>\s*(?:'([^']*)'|([^,>']+))\s*(,|$)/.exec(rest)) && find(m[1] ?? m[2])) { done.push(find(m[1] ?? m[2])); rest = rest.slice(m[0].length); if (!m[3]) break; }
+  kept = done.map(id => spell(id) + ', ').join(''); const s = rest.trim(), onlyCtx = s[0] === '>', onlyPeer = s[0] === "'", q = s.replace(/^[>'\s]+|'$/g, '').toLowerCase();
+  const pool = done.length ? done.map(x => c.members(x)).reduce((a, b) => a.filter(x => b.includes(x))).filter(id => id[0] === 'P' && !c.get(id).fixed) : nb.peers(), rank = n => n.toLowerCase().startsWith(q) ? 0 : 1;
+  const cs = onlyPeer ? [] : [...(done.length ? [] : [c.get(nb.home)]), ...nb.contexts()].filter(x => !done.includes(x.id) && x.name.toLowerCase().includes(q)).map(x => ({ id: x.id, n: pool.filter(id => c.isIn(x.id, id)).length })).filter(x => x.n || !done.length).sort((a, b) => rank(nb.label(a.id)) - rank(nb.label(b.id)) || b.n - a.n);
+  const ps = onlyCtx ? [] : pool.map(id => ({ id, as: c.names(id).filter(n => n.toLowerCase().includes(q)).sort((a, b) => rank(a) - rank(b))[0] ?? (q ? null : id) })).filter(x => x.as !== null).sort((a, b) => rank(a.as) - rank(b.as) || byName(a.id, b.id));
+  auto = { i: -1, items: [...cs.slice(0, onlyCtx ? 40 : 8).map(x => ({ id: x.id, small: plural(x.n, 'note'), put: kept + spell(x.id), to: at([...done.filter(d => d !== nb.home), x.id].filter((d, i, a) => d !== nb.home || a.length === 1)) })), ...ps.slice(0, 40).map(x => ({ id: x.id, small: x.as !== nb.label(x.id) ? `named ${x.as}` : (L.names.get(x.as) || []).length > 1 ? x.id : '', put: kept + ((L.names.get(x.as) || []).length > 1 ? x.id : `'${x.as}'`), to: { ctxs: done.length ? done : null, peer: x.id } }))], why: '' };
+  drawAuto();
+}
+function drawAuto() {
+  const a = $('auto'); a.hidden = !auto || !(auto.items.length || auto.why); $('path').setAttribute('aria-expanded', !a.hidden); if (a.hidden) return $('path').removeAttribute('aria-activedescendant');
+  a.innerHTML = (auto.why ? `<p>${esc(auto.why)}</p>` : '') + auto.items.map((x, i) => `<button type="button" role="option" id="auto${i}" tabindex="-1" data-i="${i}" aria-selected="${i === auto.i}">${ring(x.id)}<span>${esc(full(x.id))}</span><small>${esc(x.small)}</small></button>`).join('');
+  if (auto.i < 0) $('path').removeAttribute('aria-activedescendant'); else { $('path').setAttribute('aria-activedescendant', 'auto' + auto.i); $('auto' + auto.i).scrollIntoView({ block: 'nearest' }); }
+}
+const showPath = () => { auto = null; drawAuto(); $('path').value = nb.path(); };
+$('path').onfocus = () => { commit(); $('path').select(); suggest(); }; $('path').onblur = showPath; $('path').oninput = suggest;
+$('path').onkeydown = e => {
+  const n = auto ? auto.items.length : 0; if (e.isComposing) return;
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && n) { e.preventDefault(); auto.i = e.key === 'ArrowDown' ? (auto.i + 1) % n : (auto.i < 1 ? n : auto.i) - 1; drawAuto(); }
+  else if (e.key === 'Tab' && !e.shiftKey && n && $('path').value.trim() !== nb.path()) { e.preventDefault(); const x = auto.items[Math.max(0, auto.i)]; $('path').value = x.put + (isCtx(x.id) ? ', ' : ''); suggest(); }
+  else if (e.key === 'Escape') { e.preventDefault(); $('path').blur(); }
+  else if (e.key === 'Enter') {
+    e.preventDefault(); if (n && auto.i >= 0) return visit(auto.items[auto.i].to);
+    let to; try { to = readPath($('path').value.replace(/[\s,]+$/, '')); } catch (err) { const typed = $('path').value.split(',').pop().replace(/[>'\s]/g, ''); if (n && typed && !/ notes are named /.test(err.message)) return visit(auto.items[0].to); auto = { ...(auto || { i: -1, items: [] }), why: err.message }; return drawAuto(); }
+    visit(to);
+  }
+};
+$('auto').onpointerdown = e => e.preventDefault(); $('auto').onclick = e => { const b = e.target.closest('button'); if (b) visit(auto.items[+b.dataset.i].to); };
+
+// ---------- top bar ----------
+function drawTop() {
+  const c = nb.c, u = c.undo[c.undo.length - 1]; if (document.activeElement !== $('path')) $('path').value = nb.path();
+  $('back').disabled = !c.trail.length; $('fwd').disabled = !c.ahead.length; $('undo').disabled = !u; $('undo').title = u ? `Undo ${u.label}` : 'Nothing to undo';
+}
+const ground = () => { commit(); const list = nb.absolved(); dialog(`<h2>ABSURDOS</h2><p>${list.length ? 'These were absolved. Each keeps its ID, and comes back with its ties.' : 'Nothing has been absolved.'}</p>${list.map(x => `<div class="tie"><span style="flex:1">${esc(x.name)} <span class="dim">${x.id}</span></span><button type="button" data-back="${x.id}">Bring back</button></div>`).join('')}<div class="end"><button type="button" data-shut>Close</button></div>`, d => { d.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { if (attempt(() => (nb.restore(b.dataset.back), true))) { d.close(); if (b.dataset.back[0] === 'P') openNote(b.dataset.back); else refresh(); } }); }); };
+$('back').onclick = () => go(() => nb.back()); $('fwd').onclick = () => go(() => nb.forward());
+$('undo').onclick = () => { commit(); const l = nb.c.undo.at(-1)?.label; nb.undo(); dirty = false; refresh(); if (l) toast(`Undid ${l}.`); };
+$('new').onclick = newNote; $('find').onclick = () => finder();
+const hit = (id, extra) => `<button type="button" class="link" data-id="${id}"><b>${esc(nb.label(id))}</b><small>${esc(extra)}</small></button>`;
+function finder() {
+  commit(); dialog('<h2>Search</h2><input id="q" type="search" autocomplete="off" aria-label="Search names and text"><div id="chain"></div><div id="next"></div><div id="hits"></div>', d => {
+    const q = d.querySelector('#q'), show = () => {
+      const s = nb.search(q.value.trim()), named = q.value.trim() ? s.named : nb.peers().map(id => ({ id, as: nb.label(id) })).sort((a, b) => nb.c.get(b.id).modified.localeCompare(nb.c.get(a.id).modified));
+      d.querySelector('#chain').textContent = s.chain.length ? 'ABSURDOS → ' + s.chain.join(' → ') : '';
+      d.querySelector('#next').innerHTML = s.next.map(n => { const last = [...n].pop(); return `<button type="button" data-n="${esc(n)}" aria-label="Go on to ${esc(n)}">${last === ' ' ? '␣' : esc(last)}</button>`; }).join('');
+      d.querySelector('#hits').innerHTML = s.ctxs.filter(() => q.value.trim()).map(c => `<button type="button" class="link" data-ctx="${c.id}">${dot(c.id)}<b>${esc(c.name)}</b><small>context</small></button>`).join('') + named.slice(0, 40).map(h => hit(h.id, h.as !== nb.label(h.id) ? `named ${h.as}` : '')).join('') + s.rest.slice(0, 40).map(h => hit(h.id, h.bit)).join('') || '<p class="dim">Nothing found.</p>';
+    };
+    d.querySelector('#next').onclick = e => { const b = e.target.closest('[data-n]'); if (b) { q.value = b.dataset.n; show(); q.focus(); } };
+    d.querySelector('#hits').onclick = e => { const b = e.target.closest('button'); if (!b) return; d.close(); if (b.dataset.id) openNote(b.dataset.id); else through([b.dataset.ctx]); };
+    q.oninput = show; q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('#hits button')?.click(); } else if (e.key === 'ArrowDown') { e.preventDefault(); d.querySelector('#hits button')?.focus(); } }; show(); q.focus();
+  });
+}
+$('more').onclick = () => { commit(); const top = self === self.top; dialog(`<h2>Your notebook</h2><p>${plural(nb.peers().length, 'note')}, kept in this browser only.</p><div class="row"><button type="button" id="mabs">Absolved (${nb.absolved().length})</button><button type="button" id="mfile">Import markdown files</button><button type="button" id="mdir">Import a folder or vault</button><button type="button" id="mcopy">Copy a backup</button>${top ? '<button type="button" id="mdown">Download a backup</button>' : ''}<button type="button" id="mback">Restore a backup</button></div><p class="dim">An imported folder becomes a Contained context, with its subfolders as peers.</p><h2 style="margin-top:20px">Start over</h2><div class="row"><button type="button" id="msample">With the sample notes</button><button type="button" id="mempty">With nothing</button></div><div class="end"><button type="button" data-shut>Close</button></div>`, d => {
+  const on = (i, fn) => { const b = d.querySelector('#' + i); if (b) b.onclick = () => { d.close(); fn(); }; };
+  on('mabs', ground); on('mfile', () => $('files').click()); on('mdir', () => $('folder').click()); on('mcopy', () => copy(JSON.stringify(nb.backup())));
+  on('mdown', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(nb.backup())], { type: 'application/json' })); a.download = `condex-notes-${new Date().toLocaleDateString('sv')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
+  on('mback', () => dialog('<h2>Restore a backup</h2><form><label for="paste">Paste the backup, or choose its file</label><textarea id="paste" rows="5" style="font-family:var(--mono)"></textarea><p>It replaces the notes you have now.</p><div class="end"><button type="button" data-shut>Cancel</button><button type="button" id="bfile">Choose a file</button><button class="main">Restore</button></div></form>', d => { d.querySelector('#bfile').onclick = () => { d.close(); $('files').click(); }; d.querySelector('form').onsubmit = e => { e.preventDefault(); if (attempt(() => (useBackup(d.querySelector('textarea').value), true))) d.close(); }; }));
+  const over = (make, t) => confirmBox('Start over?', `All ${plural(nb.peers().length, 'note')} here will be replaced, and this can’t be undone. ${t}`, 'Start over', () => { swap(make()); });
+  on('msample', () => over(() => { seen = first(); return nb; }, 'You will get the sample notes back.')); on('mempty', () => over(() => new Notebook(), 'You will get an empty notebook.'));
+}); };
+function swap(m) { nb = m; dirty = false; shown = null; startTabs(seen); seen = null; refresh(); }
+function useBackup(t) { let d; try { d = JSON.parse(t); } catch { nb.fail('That isn’t a Condex notes backup.'); } swap(Notebook.check(d)); toast('Restored.'); }
+async function bring(list) {
+  const fs = [...list]; if (!fs.length) return; commit();
+  try { if (fs.length === 1 && /\.json$/i.test(fs[0].name)) { const t = await fs[0].text(); Notebook.check(JSON.parse(t)); return confirmBox('Restore this backup?', 'It replaces the notes you have now.', 'Restore', () => attempt(() => useBackup(t))); }
+    const files = await Promise.all(fs.filter(f => /\.(md|markdown|txt)$/i.test(f.name)).map(async f => ({ path: f.webkitRelativePath || f.name, text: await f.text() }))), r = nb.bring(files); if (r.ctx) nb.through([r.ctx]); refresh(); toast(`Imported ${plural(r.notes, 'note')}${r.folders ? ` and ${plural(r.folders, 'folder')} into >${nb.label(r.ctx)}` : ''}.`, 5000);
+  } catch (e) { toast(e instanceof SyntaxError ? 'That isn’t a Condex notes backup.' : e.message, 6000); }
+}
+for (const i of ['files', 'folder']) $(i).onchange = e => { const l = [...e.target.files]; e.target.value = ''; bring(l); };
+document.ondragover = e => e.preventDefault(); document.ondrop = e => { if (e.dataTransfer.files.length) { e.preventDefault(); bring(e.dataTransfer.files); } };
+
+// ---------- drawing it all ----------
+const pane = () => here() ? $('scroll') : $('list'); let drawn = null, keyed = false;
+function refresh() {
+  const loc = nb.c.loc, moved = loc !== drawn, from = drawn && drawn.peer, held = !moved && document.activeElement?.closest('main,aside') && document.activeElement.dataset, again = held && ['mark', 'id', 'ctx'].filter(k => held[k]).map(k => `#${document.activeElement.closest('[id]').id} [data-${k}="${held[k]}"]`)[0];
+  if (moved) most = 200; drawTop(); drawNote(); $('tstar').innerHTML = here() ? star(here()) : ''; drawRelated(); drawMarks(); drawTabs();
+  if (moved) { pane().scrollTop = loc.y || 0; if (keyed && !document.activeElement?.matches('input,textarea')) { const l = pane(); (l.querySelector(`.open[data-id="${from}"]`) || l.querySelector('.open'))?.focus({ preventScroll: !!loc.peer }); } drawn = loc; }
+  else if (again) document.querySelector(again)?.focus({ preventScroll: true });
+  keep();
+}
+$('tstar').onclick = press;
+document.addEventListener('pointerdown', () => { keyed = false; }, true);
+document.addEventListener('keydown', e => {
+  keyed = true; const m = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(), typing = e.target.matches('input,textarea,select'), el = document.activeElement;
+  if ($('dlg').open) return;
+  if (m && (k === 'k' || k === 'o') && !e.shiftKey) { e.preventDefault(); finder(); } else if (m && k === 'l') { e.preventDefault(); $('path').focus(); } else if (m && k === 'e' && here()) { e.preventDefault(); $('mode').click(); }
+  else if (typing) return;
+  else if (e.altKey && !m && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); $(e.key === 'ArrowLeft' ? 'back' : 'fwd').click(); }
+  else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !m && !e.altKey) { // up and down the rows
+    const box = el.closest('aside') || pane(), rows = [...box.querySelectorAll('.open')], i = rows.indexOf(el.closest('.inst')?.querySelector('.open')); if (!rows.length || (i < 0 && here())) return;
+    e.preventDefault(); rows[Math.max(0, Math.min(rows.length - 1, i < 0 ? 0 : i + (e.key === 'ArrowDown' ? 1 : -1)))].focus();
+  }
+});
+const ro = new ResizeObserver(() => { if (!$('text').hidden) grow(); }); ro.observe($('scroll'));
+startTabs(seen); seen = null; side(pref.get('side', false) && innerWidth > 1180); refresh(); if (lost) toast('Your saved notes couldn’t be read, so this is the sample. The old data is kept in this browser.', 9000);
+document.fonts?.ready.then(() => { if (editing) grow(); });
+self.condexNotes = () => ({ nb, tabs, cur }); // for the tests and the curious
+})();
+</script>
+</body>
+</html>

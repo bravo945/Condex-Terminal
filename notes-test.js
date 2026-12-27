@@ -60,6 +60,9 @@ const sound = n => {
   n.run('ABS >Model all'); n.run('n'); eq(n.graph(p, 1).ids.includes(id(n, 'Peers')), true);
   const m = N.check(JSON.parse(JSON.stringify(n.backup()))); eq(m.peers().length, n.peers().length); eq(m.c.all('T').length, n.c.all('T').length); assert.throws(() => N.check({}), /backup/);
 }
+{ // another explorer can put its own words in the sample
+  const n = N.sample({ Memex: 'x', Condex: t => t + ' y' }); eq(n.text(id(n, 'Memex')), 'x'); assert(/ y$/.test(n.text(id(n, 'Condex')))); sound(n);
+}
 { // a folder of markdown becomes a Contained context
   const n = new N(), r = n.bring([{ path: 'V/a.md', text: '[[b]] [[sub/c]]' }, { path: 'V/sub/b.md', text: '' }, { path: 'V/sub/c.md', text: '#x' }, { path: 'V/.obsidian/x.md', text: '' }, { path: 'V/p.png', text: '' }]);
   eq(r.notes, 3); eq(r.folders, 2); eq(tied(n, id(n, 'sub'), id(n, 'b'), 'V'), 1); eq(tied(n, id(n, 'a'), id(n, 'c'), 'Links'), 1); sound(n); n.undo(); eq(n.peers().length, 0);
