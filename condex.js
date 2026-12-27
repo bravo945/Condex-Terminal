@@ -154,7 +154,7 @@ class Condex {
     const before = JSON.stringify(this.s);
     try {
       const out = fn();
-      for (const c of this.all('C')) { const bad = this.check(c.id, c.sch); if (bad.length) fail(`>${c.name} is ${bad[0].rule}: ${bad[0].why}`); }
+      for (const c of this.all('C')) if (c.sch.length) { const bad = this.check(c.id, c.sch); if (bad.length) fail(`>${c.name} is ${bad[0].rule}: ${bad[0].why}`); }
       this.undo.push({ label, s: before }); this.undo = this.recent(100, 4e7); if (!this.undo.length) this.undo = [{ label, s: before }];
       this.fixLoc(); return out;
     } catch (e) { this.s = JSON.parse(before); this.ix = null; throw e; }
@@ -163,7 +163,7 @@ class Condex {
   check(c, sch) {
     const on = r => sch.includes(r), bad = [], dir = on('Directed') || on('Contained');
     const ties = this.all('T').filter(t => t.ctx === c && t.b !== ABSURDOS);
-    const reach = {}, group = {}, find = x => group[x] === undefined || group[x] === x ? x : find(group[x]);
+    const reach = {}, group = {}, find = x => { while (group[x] !== undefined && group[x] !== x) x = group[x] = group[group[x]] === undefined ? group[x] : group[group[x]]; return x; };
     const leads = (from, to, seen = new Set()) => from === to || (!seen.has(from) && (seen.add(from), (reach[from] || []).some(n => leads(n, to, seen))));
     const used = {}, one = new Set();
     const named = on('Indexed') ? 'Indexed' : on('Sub-Indexed') ? 'Sub-Indexed' : null;

@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Condex notes</title>
+<meta name="claude:search" content="A markdown notebook without folders. Notes are peers joined by ties in named, coloured contexts, and a zoomable graph is the explorer: click a circle to open its note, or pick contexts to see one slice of the notes. Write [[links]] and #contexts in the editor and the graph redraws. Dark screen with a hand-lettered node map beside a reading and writing pane. Also: Obsidian-like app, graph view, linked notes, zettelkasten, Condex.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&family=Shantell+Sans:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#121212;--pit:#1b1b1b;--line:#333;--ink:#ececec;--dim:#a3a3a3;--orange:#e08a2c;--blue:#6db3f2;--green:#6cc784;--red:#ff7a70;
+--body:'Atkinson Hyperlegible',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;--hand:'Shantell Sans','Comic Sans MS',cursive}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.2fr) minmax(0,1fr);overflow:hidden}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--pit);border:1px solid var(--line);border-radius:6px;min-height:44px;min-width:44px;padding:0 12px;font-size:15px;cursor:pointer}
+button:hover{border-color:var(--dim)}button:disabled{opacity:.4;cursor:default}
+button.main{background:var(--orange);border-color:var(--orange);color:#121212;font-weight:700}
+button.bare{background:none;border:0;padding:0 6px;color:var(--blue)}button.bare:hover{text-decoration:underline}
+[aria-pressed=true]{background:#333;border-color:var(--ink)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 12px;min-height:44px;font-size:16px}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
+header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line)}
+h1{font:700 23px/1.1 var(--hand);margin:0 8px 0 0;color:var(--orange);white-space:nowrap}
+#path{flex:1;font:14px/1.4 var(--mono);color:var(--orange);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#map{position:relative;border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#lens{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;flex:none;scrollbar-width:thin}
+#lens button{flex:none;font:500 15px var(--hand)}
+.chip{display:flex;flex:none}.chip button:first-child{border-radius:6px 0 0 6px;border-right:0;padding:0;display:grid;place-items:center}.chip button:last-child{border-radius:0 6px 6px 0;padding-left:2px}
+.dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--c);background:var(--c);display:inline-block}.off .dot{background:none}
+#stage{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas.on{cursor:pointer}canvas.tying{cursor:crosshair}
+#tools{position:absolute;right:12px;top:4px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;pointer-events:none}#tools>*{pointer-events:auto}
+#hint{position:absolute;left:16px;bottom:8px;margin:0;font-size:14px;color:var(--dim);pointer-events:none}
+#ground{flex:none;display:flex;align-items:center;gap:7px;min-height:48px;border:0;border-radius:0;background:var(--ink);color:#121212;font:700 17px var(--hand);text-align:left;padding:4px 16px 0;clip-path:ellipse(75% 100% at 42% 100%)}
+#ground i{width:10px;height:10px;border:2px solid #666;border-radius:50%;flex:none}#ground span{margin-right:auto}
+#ground small{font:14px var(--body)}
+#con{flex:none;border-top:1px solid var(--line);background:var(--pit);font:14px/1.55 var(--mono)}
+#con output{display:block;max-height:180px;overflow:auto;padding:8px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+#con form{display:flex;align-items:center;padding:0 16px;gap:8px}#con input{flex:1;background:none;border:0;padding:0;outline:0;font-family:var(--mono)}#con form:focus-within{box-shadow:inset 0 2px var(--blue)}
+.err{color:var(--red)}.dim{color:var(--dim)}.ctx,.cmd{color:var(--orange)}.peer,.prop{color:var(--blue)}.val,.str{color:var(--green)}
+#pane{display:flex;flex-direction:column;min-height:0;position:relative}
+#note{display:flex;flex-direction:column;min-height:0;flex:1}
+#bar{display:flex;gap:8px;align-items:center;padding:12px 20px 0}
+#title{flex:1;font:700 25px/1.2 var(--hand);background:none;border-color:transparent;padding:0;height:44px}#title:hover{border-bottom-color:var(--line)}
+#scroll{flex:1;overflow-y:auto;padding:4px 20px 28px;overscroll-behavior:contain}
+#scroll>*{max-width:44rem}
+#text{display:block;width:100%;resize:none;border:0;outline:0;background:none;padding:12px 0;font:16px/1.65 var(--mono);min-height:45vh;overflow:hidden}
+#read{overflow-wrap:anywhere;padding:8px 0 16px;min-height:120px}
+#read :is(h1,h2,h3,h4,h5,h6){font:700 21px/1.25 var(--hand);color:inherit;margin:1.3em 0 .4em;white-space:normal}#read h1{font-size:25px}#read :is(h3,h4,h5,h6){font-size:18px}
+#read p{margin:.7em 0;white-space:pre-line}#read :is(ul,ol){padding-left:1.5em;margin:.6em 0}#read li{margin:.25em 0}#read li.task{list-style:none;margin-left:-1.5em;display:grid;grid-template-columns:28px minmax(0,1fr)}#read .task input{width:18px;height:18px;min-height:0;margin:4px 0 0;accent-color:var(--orange)}
+#read a{color:var(--blue)}#read a[data-id],#read a[data-ctx],#read a[data-new]{cursor:pointer;text-decoration:underline;text-decoration-color:var(--c,var(--blue));text-decoration-thickness:2px;text-underline-offset:3px;color:var(--ink)}
+#read a[data-ctx]{color:var(--c);text-decoration:none}#read a[data-new]{color:var(--dim);text-decoration-style:dashed}
+code,pre{font-family:var(--mono);font-size:.88em}#read code{background:#262626;border-radius:4px;padding:.1em .35em}#read pre{background:var(--pit);border:1px solid var(--line);border-radius:6px;padding:12px;overflow-x:auto}#read pre code{background:none;padding:0}
+#read blockquote{margin:.8em 0;padding:2px 16px;background:var(--pit);border-radius:6px;color:#cfcfcf}#read mark{background:#5b4716;color:inherit}#read img{max-width:100%}#read hr{border:0;border-top:1px solid var(--line)}
+.embed{display:block;border:1px solid var(--line);border-radius:6px;padding:4px 14px;margin:.6em 0;background:var(--pit)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;font-size:15px}th,td{padding:7px 14px 7px 0;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+#about h2,#list h2{font:700 17px/1.3 var(--hand);margin:22px 0 6px}
+#about{border-top:1px solid var(--line)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.row input{flex:1 1 120px}
+.link{display:flex;align-items:center;width:100%;gap:8px;text-align:left;background:none;border:0;padding:0;min-height:40px;font-size:16px}.link:hover b,.link:focus-visible b{text-decoration:underline}.link b{font-weight:400;overflow-wrap:anywhere;flex:0 1 auto}.link small{flex:0 100 auto}#hits .link b{flex:none;max-width:65%}.link small{color:var(--dim);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tie{display:flex;align-items:center}.tie .link{flex:1}.arr{color:var(--c);font:600 16px var(--mono);width:20px;flex:none}
+.tag{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:6px;padding-left:10px;font-size:15px}.tag button{border:0;background:none;color:var(--dim)}
+#warn p{margin:6px 0;padding:8px 12px;border-radius:6px;background:#3a1f1c;font-size:15px}#warn p.soft{background:#33290f}
+.rule{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}.rule input{width:20px;height:20px;min-height:0;margin:3px 0 0;flex:none;accent-color:var(--orange)}.rule small{display:block;font-size:14px;color:var(--dim)}
+#pop{position:absolute;z-index:5;background:var(--pit);border:1px solid var(--dim);border-radius:6px;padding:4px;width:min(300px,90%);max-height:240px;overflow:auto;box-shadow:0 8px 24px #000a}
+#pop button{display:flex;gap:8px;align-items:center;width:100%;text-align:left;background:none;border:0;min-height:38px;padding:0 10px}#pop [aria-selected=true]{background:#333}
+dialog{background:var(--pit);color:var(--ink);border:1px solid var(--dim);border-radius:10px;padding:18px;width:min(560px,calc(100vw - 32px));max-height:min(80vh,720px)}dialog::backdrop{background:#000a}
+dialog h2{font:700 21px/1.2 var(--hand);margin:0 0 12px}dialog label{display:block;margin:10px 0 4px;font-size:15px}dialog input,dialog select,dialog textarea{width:100%}dialog .rule input{width:20px}dialog .end{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:16px}
+dialog p{margin:8px 0}
+#chain{font:14px/1.5 var(--mono);color:var(--green);margin:10px 0 0;overflow-wrap:anywhere}#next{display:flex;gap:4px;overflow-x:auto;padding:6px 0}#next button{flex:none;font-family:var(--mono);color:var(--green)}
+#toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:var(--ink);color:#121212;border-radius:6px;padding:10px 16px;font-size:15px;z-index:20;max-width:calc(100vw - 32px)}
+#tabs{display:none}
+.wide{display:inline}
+@media(max-width:1000px){.wide{display:none}}
+@media(max-width:760px){
+ body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#map,#pane{grid-area:2/1}#map{border:0}body:not(.note) #pane,body.note #map{display:none}
+ #tabs{grid-area:3/1;display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}#tabs button{border:0;border-radius:0;min-height:50px}
+ header{padding:6px 10px;gap:4px}h1{display:none}header button{padding:0 9px}#path{font-size:13px;padding-left:4px}#bar,#scroll{padding-inline:16px}#lens{padding-inline:12px}#toast{bottom:110px}#hint,#fwd{display:none}
+}
+</style>
+</head>
+<body>
+<svg hidden><defs>
+<symbol id="s-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="s-fwd" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="s-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></symbol><symbol id="s-new" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="s-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a6 6 0 010 12h-3"/></symbol><symbol id="s-more" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></symbol>
+<symbol id="s-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
+</defs></svg>
+<header>
+<h1>Condex notes</h1>
+<button id="back" type="button" aria-label="Back"><svg class="i"><use href="#s-back"/></svg></button>
+<button id="fwd" type="button" aria-label="Forward"><svg class="i"><use href="#s-fwd"/></svg></button>
+<div id="path" title="Where you are, as a Condex path"></div>
+<button id="undo" type="button" aria-label="Undo" title="Undo the last change"><svg class="i"><use href="#s-undo"/></svg></button>
+<button id="find" type="button" aria-label="Search" title="Search (Ctrl+K)"><svg class="i"><use href="#s-find"/></svg> <span class="wide">Search</span></button>
+<button id="new" type="button" class="main" aria-label="New note"><svg class="i"><use href="#s-new"/></svg> <span class="wide">New note</span></button>
+<button id="more" type="button" aria-label="Menu"><svg class="i"><use href="#s-more"/></svg></button>
+</header>
+<section id="map" aria-label="Explorer">
+<div id="lens" aria-label="Contexts"></div>
+<div id="stage"><canvas id="cv" aria-label="Graph of the notes. Search lists the same notes as text."></canvas>
+<div id="tools"><button id="near" type="button" aria-pressed="false">Nearby</button><select id="depth" aria-label="How many ties away" hidden><option value="1">1 tie away</option><option value="2">2 ties away</option><option value="3">3 ties away</option></select><button id="tie" type="button" aria-pressed="false">Tie</button><button id="fit" type="button">Fit</button><button id="conb" type="button" aria-expanded="false">Console</button></div>
+<p id="hint"></p></div>
+<button id="ground" type="button"></button>
+<div id="con" hidden><output id="cout" aria-live="polite"></output><form id="cform"><label for="cin" class="ctx">$</label><input id="cin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Vw, Vt 'Peers', Help"></form></div>
+</section>
+<section id="pane">
+<div id="note" hidden>
+<div id="bar"><input id="title" aria-label="Title" autocomplete="off"><button id="mode" type="button" title="Ctrl+E">Edit</button><button id="shut" type="button" aria-label="Close note" title="Close the note and see its context"><svg class="i"><use href="#s-x"/></svg></button></div>
+<div id="scroll"><div id="warn"></div><textarea id="text" aria-label="Markdown" spellcheck="true" hidden></textarea><article id="read"></article><section id="about"></section></div>
+<div id="pop" role="listbox" hidden></div>
+</div>
+<div id="list" style="flex:1;overflow-y:auto;padding:12px 20px 28px"></div>
+</section>
+<nav id="tabs"><button id="tmap" type="button" aria-pressed="true">Explorer</button><button id="tnote" type="button" aria-pressed="false">Note</button></nav>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<input id="files" type="file" accept=".md,.markdown,.txt,.json" multiple hidden><input id="folder" type="file" webkitdirectory multiple hidden>
+<script src="condex.js"></script>
+<script src="notes.js"></script>
+<script>
+(async () => {
+const $ = i => document.getElementById(i), esc = Notebook.esc, KEY = 'condex-notes-1', wideHover = matchMedia('(hover:hover)'), still = matchMedia('(prefers-reduced-motion:reduce)');
+const COLORS = ['#e08a2c', '#6db3f2', '#6cc784', '#e58bd0', '#f0d264', '#a99bff', '#5fd6cf', '#ff8f7d'];
+const color = id => id === nb.linksCtx ? '#a8a8a8' : COLORS[(+id.split('-')[1] - 7 + 800) % 8];
+const pref = { get(k, d) { try { return JSON.parse(localStorage.getItem(KEY + k)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch {} } };
+
+// ---------- keeping it, in this browser ----------
+const disk = await new Promise(ok => { try { const q = indexedDB.open(KEY, 1); q.onupgradeneeded = () => q.result.createObjectStore('state'); q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); setTimeout(ok, 3000, null); } catch { ok(null); } });
+const get = k => new Promise((ok, no) => { const q = disk.transaction('state').objectStore('state').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+let nb = null, pos = {}, warned = false, lost = '';
+try { const s = disk && await get('now'); if (s) { try { nb = new Notebook(JSON.parse(s)); pos = JSON.parse(await get('pos') || '{}'); } catch (e) { lost = s; } } } catch {}
+if (!nb) nb = Notebook.sample();
+const other = 'BroadcastChannel' in self ? new BroadcastChannel(KEY) : null; // another tab saved: show its version
+if (other) other.onmessage = async () => { if (dirty) return; try { const at = nb.c.loc, m = new Notebook(JSON.parse(await get('now'))); m.c.loc = at; m.c.fixLoc(); nb = m; refresh(); } catch {} };
+function put(k, v) { return new Promise((ok, no) => { const tx = disk.transaction('state', 'readwrite'); tx.objectStore('state').put(v, k); tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error); }); }
+let keepT = 0;
+function keep() { clearTimeout(keepT); keepT = setTimeout(store, 150); }
+async function store() {
+  clearTimeout(keepT); try { if (lost) { await put('unread', lost); lost = ''; } await put('now', JSON.stringify(nb.save())); await put('pos', JSON.stringify(pos)); other?.postMessage(1); warned = false; }
+  catch { if (!warned) { warned = true; toast('This browser couldn’t save your notes. Copy a backup from the menu before you close the page.', 9000); } }
+}
+
+// ---------- small helpers ----------
+let toastT = 0;
+function toast(t, ms = 3500) { const e = $('toast'); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => e.hidden = true, ms); }
+const attempt = fn => { try { return fn() ?? true; } catch (e) { toast(e.message, 6000); return null; } };
+const dot = id => `<i class="dot" style="--c:${color(id)}"></i>`;
+const noteRow = (id, extra = '') => `<button type="button" class="link" data-id="${id}"><b>${esc(nb.label(id))}</b>${extra ? `<small>${esc(extra)}</small>` : ''}</button>`;
+const X = '<svg class="i"><use href="#s-x"/></svg>', plural = (n, w) => `${n.toLocaleString()} ${w}${n === 1 ? '' : 's'}`;
+function dialog(html, ready) { const d = $('dlg'); $('toast').hidden = true; d.innerHTML = html; d.onclick = e => { if (e.target === d || e.target.closest('[data-shut]')) d.close(); }; if (!d.open) d.showModal(); d.scrollTop = 0; ready(d); }
+const confirmBox = (title, body, word, yes) => dialog(`<h2>${esc(title)}</h2><p>${esc(body)}</p><div class="end"><button type="button" data-shut>Cancel</button><button type="button" class="main" id="yes">${esc(word)}</button></div>`, d => { d.querySelector('#yes').onclick = () => { d.close(); yes(); }; });
+
+// ---------- the note ----------
+let editing = pref.get('edit', false), dirty = false, typeT = 0, shown = null;
+const here = () => nb.c.loc.peer;
+const commit = caret => { clearTimeout(typeT); if (!dirty || !shown) return; dirty = false; const id = shown; if (!nb.c.get(id) || nb.c.get(id).gone) return; attempt(() => nb.write(id, $('text').value, caret)); keep(); };
+const grow = () => { const t = $('text'), s = $('scroll'), y = s.scrollTop; t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; s.scrollTop = y; };
+const go = fn => { commit(); fn(); refresh(); };
+function openNote(id, edit) { go(() => { nb.open(id); if (edit !== undefined) editing = edit; }); document.body.classList.add('note'); tabs(); if (editing && edit) { $('text').focus({ preventScroll: true }); } }
+const through = ctxs => { refit = true; go(() => nb.c.go({ peer: null, ctxs })); }; // to the context itself, not the note seen through it
+function linkHtml(from) {
+  const L = nb.look();
+  return l => {
+    const ids = l.ctxs.map(n => { try { return nb.ctxId(n, false, L); } catch { return null; } }), c = ids.find(Boolean), style = c ? ` style="--c:${color(c)}"` : '';
+    if (!l.target) return c ? `<a role="link" tabindex="0" data-ctx="${c}"${style}>${l.tag ? '#' : '>'}${esc(l.show || l.ctxs.join(', >'))}</a>` : esc((l.tag ? '#' : '>') + l.ctxs.join(', >'));
+    const to = nb.find(l.target, from, L), name = esc(l.show || (to && /^P-\d+$/i.test(l.target) ? nb.label(to.id) : l.target));
+    return to ? `<a role="link" tabindex="0" data-id="${to.id}"${style} title="${esc((l.ctxs.length ? l.ctxs.map(x => '>' + x).join(', ') : '>Links') + ', ' + to.id)}">${name}</a>` : `<a role="link" tabindex="0" data-new="${esc(l.target)}" title="Make this note">${name}</a>`;
+  };
+}
+function drawRead() {
+  const id = here(), link = linkHtml(id);
+  const embed = l => { const to = l.target && nb.find(l.target, id, nb.look()); return to && to.id !== id ? `<span class="embed">${link(l)}${Notebook.render(nb.text(to.id), { link: linkHtml(to.id) })}</span>` : link(l); };
+  $('read').innerHTML = Notebook.render(nb.text(id), { link, embed, tasks: true }) || '<p class="dim">Nothing written yet.</p>';
+}
+function drawAbout() {
+  const id = here(), x = nb.c.get(id), names = nb.c.names(id), ties = nb.tiesOf(id), props = nb.propsOf(id), files = (x.props.Media || []).filter(f => f !== nb.media(id));
+  $('warn').innerHTML = (nb.refused.get(id) || []).map(r => `<p${r.soft ? ' class="soft"' : ''}><b>${esc(r.words)}</b>: ${esc(r.why)}</p>`).join('');
+  const how = e => e.here && e.there ? 'written in both' : e.here ? 'written here' : e.there ? 'written there' : 'by hand';
+  const tie = (c, e) => { const own = e.other === c; return `<div class="tie" style="--c:${color(c)}"><span class="arr" aria-hidden="true">${own ? '' : e.arrow ? e.out ? '→' : '←' : '—'}</span>${own || nb.c.get(e.other).k !== 'P' ? `<button type="button" class="link" data-ctx="${e.other}"><b>${own ? 'This note is in it' : '>' + esc(nb.label(e.other))}</b><small>${how(e)}</small></button>` : noteRow(e.other, how(e))}${e.t.hand || !e.t.via ? `<button type="button" class="bare" data-untie="${e.t.id}" aria-label="Untie">${X}</button>` : ''}</div>`; };
+  $('about').innerHTML = `<div class="row"><h2 style="margin-right:auto">Ties</h2><button type="button" class="bare" id="handtie">Tie by hand</button></div>`
+    + (ties.length ? ties.map(([c, l]) => `<div>${`<button type="button" class="link" data-ctx="${c}">${dot(c)}<b style="font-family:var(--hand)">${esc(nb.label(c))}</b></button>`}${l.map(e => tie(c, e)).join('')}</div>`).join('') : '<p class="dim">None yet. Write [[ in the note to make one.</p>')
+    + `<h2>Names</h2><div class="row">${names.map((n, i) => i ? `<span class="tag">${esc(n)}<button type="button" data-unname="${esc(n)}" aria-label="Remove ${esc(n)}">${X}</button></span>` : `<span class="tag" style="padding:9px 12px">${esc(n)}</span>`).join('') || '<span class="dim">None, only its ID</span>'}<button type="button" class="bare" id="addname">Add a name</button></div>`
+    + `<h2>Properties</h2>${props.map(p => `<div class="tie"><span style="flex:1"><span class="dim">${esc(p.d.name)}</span>&ensp;${esc(p.show)}</span><button type="button" class="bare" data-prop="${p.d.id}" aria-label="Change ${esc(p.d.name)}">Change</button><button type="button" class="bare" data-unprop="${p.d.id}" aria-label="Remove ${esc(p.d.name)}">${X}</button></div>`).join('')}${files.map(f => `<div class="dim">Media: ${esc(f.name)}, ${esc(f.mime)}</div>`).join('')}<button type="button" class="bare" id="addprop">Add a property</button>`
+    + `<p class="dim" style="font-size:14px">${id}, made ${new Date(x.created).toLocaleString()}, changed ${new Date(x.modified).toLocaleString()}</p><div class="row"><button type="button" id="copymd">Copy markdown</button><button type="button" id="abs">Absolve</button></div>`;
+}
+function drawNote() {
+  const id = here(); $('note').hidden = !id; $('list').hidden = !!id; closePop();
+  if (!id) { shown = null; return drawList(); }
+  const fresh = shown !== id; shown = id;
+  if (document.activeElement !== $('title') || fresh) $('title').value = nb.c.names(id)[0] || ''; $('title').placeholder = id;
+  $('text').hidden = !editing; $('read').hidden = editing; $('mode').textContent = editing ? 'Read' : 'Edit';
+  if (editing) { if (!dirty && $('text').value !== nb.text(id)) $('text').value = nb.text(id); grow(); } else drawRead();
+  drawAbout(); if (fresh) $('scroll').scrollTop = 0;
+}
+function drawList() { // no note is open: what this place holds
+  const cs = nb.c.loc.ctxs, home = cs.length === 1 && cs[0] === nb.home, one = cs.length === 1 && !home ? nb.c.get(cs[0]) : null, ids = nb.here().sort((a, b) => nb.c.get(b).modified.localeCompare(nb.c.get(a).modified));
+  let h = `<h2 style="font-size:25px;margin-top:0">${cs.map(c => home ? 'All notes' : `${dot(c)} ${esc(nb.label(c))}`).join(' and ')}</h2><p class="dim" style="margin:0 0 8px">${plural(ids.length, 'note')}${cs.length > 1 ? ' in all of these contexts' : ''}</p>`;
+  h += ids.slice(0, 300).map(id => noteRow(id, new Date(nb.c.get(id).modified).toLocaleDateString())).join('') + (ids.length > 300 ? `<p class="dim">and ${ids.length - 300} more. Search to find them.</p>` : '');
+  if (one) {
+    h += `<h2>Rules</h2>` + Object.entries(Notebook.RULES).map(([r, t]) => `<label class="rule"><input type="checkbox" data-rule="${r}"${one.sch.includes(r) ? ' checked' : ''}><span>${r}<small>${t}</small></span></label>`).join('');
+    if (!one.fixed && !one.enumOf) h += `<h2>Name</h2><form class="row" id="cname"><input id="cnamein" value="${esc(one.name)}" aria-label="Context name"><button>Rename</button></form><p class="dim">Contexts have only one name, so renaming one rewrites it in your notes.</p><button type="button" id="absctx">Absolve this context</button>`;
+  }
+  $('list').innerHTML = h;
+}
+$('list').onclick = $('about').onclick = $('read').onclick = e => {
+  const id = here(), b = e.target.closest('[data-id],[data-ctx],[data-new],[data-untie],[data-unname],[data-prop],[data-unprop],button,input'); if (!b) return; const d = b.dataset;
+  if (d.line !== undefined) { attempt(() => nb.write(id, Notebook.tick(nb.text(id), +d.line))); return refresh(); }
+  if (d.id) return openNote(d.id); if (d.ctx) return through([d.ctx]);
+  if (d.new) return makeNote(d.new); 
+  const act = fn => go(() => attempt(fn));
+  if (d.untie) return act(() => nb.untie(d.untie)); if (d.unname) return act(() => nb.unalias(id, d.unname)); if (d.unprop) return act(() => nb.dropProp(id, d.unprop));
+  if (d.prop || b.id === 'addprop') return propBox(id, d.prop);
+  if (b.id === 'handtie') return tieBox(id); if (b.id === 'addname') return askName('Add a name', '', 'Add', n => nb.alias(id, n), 'Links can use any of a note’s names.');
+  if (b.id === 'copymd') { commit(); return copy(nb.text(id)); }
+  if (b.id === 'abs') { act(() => { const n = nb.label(id); nb.absolve(id); toast(`Absolved '${n}'. It keeps its ID, and you can bring it back from ABSURDOS.`, 6000); }); return; }
+  if (b.id === 'absctx') { const c = nb.c.loc.ctxs[0], used = nb.peers().some(p => Notebook.links(nb.text(p)).some(l => l.ctxs.some(n => nb.look().ctx.get(n.toLowerCase()) === c || n.replace(/[-_]/g, ' ').toLowerCase() === nb.label(c).toLowerCase())));
+    if (used) return toast(`Notes still write to >${nb.label(c)}, so it would come straight back. Take it out of their text first.`, 7000); return act(() => { nb.absolve(c); }); }
+};
+$('read').onkeydown = e => { if (e.key === 'Enter' && e.target.matches('a[tabindex]')) e.target.click(); };
+$('read').ondblclick = e => { if (!e.target.closest('a,input')) { editing = true; pref.set('edit', true); refresh(); $('text').focus(); } };
+$('list').onsubmit = e => { e.preventDefault(); const c = nb.c.loc.ctxs[0], v = $('cnamein').value; go(() => attempt(() => nb.renameContext(c, v))); };
+$('list').onchange = e => {
+  const r = e.target.dataset.rule; if (!r) return; const c = nb.c.loc.ctxs[0], cur = nb.c.get(c).sch, next = e.target.checked ? [...cur, r] : cur.filter(x => x !== r), bad = nb.wouldBreak(c, next), stuck = bad.find(b => !b.tie);
+  const set = () => { attempt(() => nb.setRules(c, next)); refresh(); };
+  if (stuck) { toast(`>${nb.label(c)} can’t be ${r} yet: ${stuck.why}`, 7000); return refresh(); }
+  if (!bad.length) return set(); refresh();
+  confirmBox(`Make >${nb.label(c)} ${r}?`, `${plural(bad.length, 'tie')} would break and be cut. The words stay in your notes. The first: ${bad[0].why}`, 'Cut and continue', set);
+};
+$('title').onchange = () => { const id = shown, v = $('title').value; if (!id) return; commit(); if (!attempt(() => (nb.rename(id, v), true))) $('title').value = nb.c.names(id)[0] || ''; refresh(); };
+$('title').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); if (editing) $('text').focus(); } };
+$('shut').onclick = () => go(() => nb.leave());
+$('mode').onclick = () => { commit(); editing = !editing; pref.set('edit', editing); refresh(); if (editing) $('text').focus({ preventScroll: true }); };
+$('text').oninput = () => { dirty = true; grow(); offer(); clearTimeout(typeT); typeT = setTimeout(() => { commit($('text').selectionStart); softRefresh(); }, 600); };
+$('text').onblur = () => { setTimeout(() => { if (document.activeElement !== $('text')) closePop(); }, 200); if (dirty) { commit(); softRefresh(); } else if (shown && nb.text(shown) === $('text').value) { attempt(() => nb.write(shown, $('text').value)); } };
+addEventListener('visibilitychange', () => { if (document.hidden) { commit(); store(); } });
+addEventListener('pagehide', () => { commit(); store(); });
+function softRefresh() { if (here() !== shown) return refresh(); drawAbout(); drawTop(); regraph(); keep(); }
+
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast('Copied.'); } catch { toast('The browser blocked copying.'); } }
+function makeNote(name) { const ctxs = nb.c.loc.ctxs; commit(); const id = attempt(() => nb.create(name, '', ctxs.filter(c => c !== nb.home))); if (id) openNote(id, true); }
+function newNote() { let n = 'Untitled'; const L = nb.look(); for (let i = 2; L.loose.has(n.toLowerCase()); i++) n = 'Untitled ' + i; makeNote(n); $('title').focus(); $('title').select(); }
+function askName(title, value, word, fn, note = '') { dialog(`<h2>${esc(title)}</h2><form><input id="askin" aria-label="Name" autocomplete="off" value="${esc(value)}">${note ? `<p class="dim">${esc(note)}</p>` : ''}<div class="end"><button type="button" data-shut>Cancel</button><button class="main">${esc(word)}</button></div></form>`, d => { const i = d.querySelector('input'); i.focus(); i.select(); d.querySelector('form').onsubmit = e => { e.preventDefault(); commit(); if (attempt(() => (fn(i.value), true))) { d.close(); refresh(); } }; }); }
+function propBox(id, pid) {
+  const p = nb.propsOf(id).find(p => p.d.id === pid), defs = nb.c.all('D').filter(d => !['Enum', 'Directorate'].includes(d.type));
+  dialog(`<h2>${p ? esc(p.d.name) : 'Add a property'}</h2><form>${p ? '' : `<label for="pn">Name</label><input id="pn" list="pdefs" autocomplete="off"><datalist id="pdefs">${defs.map(d => `<option value="${esc(d.name)}">`).join('')}</datalist><label for="pt">Type</label><select id="pt"><option>String</option><option>Num</option><option>Bool</option><option>Time</option></select>`}<label for="pv">Value</label><input id="pv" autocomplete="off" value="${p ? esc(p.v ?? '') : ''}"><p class="dim">A Bool is true or false. A Time is a date such as 2026-12-25, or now.</p><div class="end"><button type="button" data-shut>Cancel</button><button class="main">Save</button></div></form>`, d => {
+    const q = s => d.querySelector(s), n = q('#pn'); (n || q('#pv')).focus();
+    if (n) n.oninput = () => { const x = defs.find(x => x.name.toLowerCase() === n.value.trim().toLowerCase()); if (x) q('#pt').value = x.type; q('#pt').disabled = !!x; };
+    q('form').onsubmit = e => { e.preventDefault(); if (attempt(() => (nb.setProp(id, p ? p.d.name : n.value, p ? p.d.type : q('#pt').value, q('#pv').value), true))) { d.close(); refresh(); } };
+  });
+}
+function tieBox(a, b) {
+  const L = nb.look(), cs = nb.c.loc.ctxs, ctx = cs[0] === nb.home ? 'Links' : nb.label(cs[0]);
+  dialog(`<h2>Tie '${esc(nb.label(a))}'${b ? ` and '${esc(nb.label(b))}'` : ''}</h2><form>${b ? '' : `<label for="tb">To</label><input id="tb" list="tnames" autocomplete="off"><datalist id="tnames">${[...L.names.keys()].slice(0, 2000).map(n => `<option value="${esc(n)}">`).join('')}</datalist>`}<label for="tc">Context</label><input id="tc" list="tctx" autocomplete="off" value="${esc(ctx)}"><datalist id="tctx">${nb.contexts().map(c => `<option value="${esc(c.name)}">`).join('')}</datalist><p class="dim">This makes a tie without writing in either note. A new context name makes that context.</p><div class="end"><button type="button" data-shut>Cancel</button><button class="main">Tie</button></div></form>`, d => {
+    const q = s => d.querySelector(s); (q('#tb') || q('#tc')).focus();
+    q('form').onsubmit = e => { e.preventDefault(); if (attempt(() => { const to = b ? { id: b } : nb.find(q('#tb').value.trim(), a, L); if (!to) nb.fail(`Nothing is named '${q('#tb').value}'.`); nb.tie(a, to.id, q('#tc').value.trim().replace(/^>/, '')); return true; })) { d.close(); refresh(); } };
+  });
+}
+
+// ---------- finishing links as you type ----------
+let pop = null;
+function closePop() { pop = null; $('pop').hidden = true; }
+function offer() {
+  const t = $('text'), at = t.selectionStart, line = t.value.slice(t.value.lastIndexOf('\n', at - 1) + 1, at); let m, items, from;
+  if ((m = /\[\[((?:\s*>[^,\[\]|]+,)*)\s*(>?)([^\[\]|>,#]*)$/.exec(line))) {
+    const q = m[3].trim().toLowerCase(), ctx = !!m[2]; from = at - m[2].length - m[3].length;
+    if (ctx) items = nb.contexts().filter(c => c.name.toLowerCase().includes(q)).map(c => ({ html: dot(c.id) + esc(c.name), put: `>${c.name}, `, more: true }));
+    else { const L = nb.look(); items = [...L.names].filter(([n]) => n.toLowerCase().includes(q)).sort((a, b) => b[0].toLowerCase().startsWith(q) - a[0].toLowerCase().startsWith(q) || a[0].localeCompare(b[0])).flatMap(([n, ids]) => ids.map(id => ({ html: `${esc(n)} ${ids.length > 1 ? `<span class="dim">${id}</span>` : ''}`, put: ids.length > 1 ? `${id}|${n}]]` : `${n}]]`, id }))).filter(i => i.id !== shown); if (!q && !m[1]) items.unshift({ html: '<span class="ctx">&gt;</span> through a context', put: '>', more: true }); }
+  } else if ((m = /(?:^|[\s(])#(\p{L}[\p{L}\p{N}_-]*)$/u.exec(line))) { const q = m[1].toLowerCase(); from = at - m[1].length; items = nb.contexts().map(c => ({ c, put: c.name.replace(/ /g, '-') })).filter(x => /^\p{L}[\p{L}\p{N}_-]*$/u.test(x.put) && x.put.toLowerCase().startsWith(q) && x.put.toLowerCase() !== q).map(x => ({ html: dot(x.c.id) + esc(x.c.name), put: x.put + ' ' })); }
+  if (!items || !items.length) return closePop();
+  pop = { items: items.slice(0, 30), from, i: 0 };
+  // Measure where the caret is with a copy of the text
+  const g = document.createElement('div'), cs = getComputedStyle(t); for (const k of ['font', 'padding', 'width', 'lineHeight', 'letterSpacing']) g.style[k] = cs[k]; Object.assign(g.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre-wrap', overflowWrap: 'break-word', top: 0 });
+  g.textContent = t.value.slice(0, at); const s = document.createElement('span'); s.textContent = '\u200b'; g.append(s); $('note').append(g);
+  const tr = t.getBoundingClientRect(), nr = $('note').getBoundingClientRect(), x = tr.left - nr.left + s.offsetLeft, y = tr.top - nr.top + s.offsetTop; g.remove();
+  const p = $('pop'); p.hidden = false; drawPop(); p.style.left = Math.max(8, Math.min(x, nr.width - p.offsetWidth - 8)) + 'px'; p.style.top = (y + 30 + p.offsetHeight > nr.height ? Math.max(4, y - p.offsetHeight - 4) : y + 30) + 'px';
+}
+function drawPop() { $('pop').innerHTML = pop.items.map((x, i) => `<button type="button" role="option" aria-selected="${i === pop.i}" data-i="${i}">${x.html}</button>`).join(''); $('pop').children[pop.i].scrollIntoView({ block: 'nearest' }); }
+function take(i) {
+  const t = $('text'), it = pop.items[i]; let to = t.selectionStart; const after = t.value.slice(to, to + 2); if (it.put.endsWith(']]') && after === ']]') to += 2;
+  t.focus(); t.setSelectionRange(pop.from, to); if (!document.execCommand('insertText', false, it.put)) { t.setRangeText(it.put, pop.from, to, 'end'); t.oninput(); } if (!it.more) closePop();
+}
+$('pop').onpointerdown = e => { e.preventDefault(); const b = e.target.closest('button'); if (b) take(+b.dataset.i); };
+$('text').onkeydown = e => {
+  if (e.isComposing) return;
+  if (pop) { if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); pop.i = (pop.i + (e.key === 'ArrowDown' ? 1 : -1) + pop.items.length) % pop.items.length; return drawPop(); } if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); return take(pop.i); } if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); return closePop(); } }
+  if (e.key === 'Enter' && !e.shiftKey) { // carry a list on to the next line
+    const t = e.target, at = t.selectionStart, st = t.value.lastIndexOf('\n', at - 1) + 1, m = /^(\s*)([-*+]|(\d+)[.)])( \[[ xX]\])? /.exec(t.value.slice(st, at)); if (!m || at !== t.selectionEnd) return; e.preventDefault();
+    if (m[0].length === at - st) { t.setSelectionRange(st, at); document.execCommand('delete'); } else document.execCommand('insertText', false, `\n${m[1]}${m[3] ? +m[3] + 1 + m[2].slice(-1) : m[2]}${m[4] ? ' [ ]' : ''} `);
+  }
+};
+
+// ---------- top, contexts, ground ----------
+const hiddenTies = new Set(pref.get('hide', []));
+function drawTop() {
+  const c = nb.c, cs = c.loc.ctxs, home = cs.length === 1 && cs[0] === nb.home; $('path').textContent = nb.path(); $('back').disabled = !c.trail.length; $('fwd').disabled = !c.ahead.length; $('undo').disabled = !c.undo.length; $('undo').title = c.undo.length ? `Undo ${c.undo[c.undo.length - 1].label}` : 'Nothing to undo';
+  const at = $('lens').scrollLeft; $('lens').innerHTML = `<button type="button" data-all aria-pressed="${home}">All</button>` + nb.contexts().map(x => `<span class="chip${hiddenTies.has(x.id) ? ' off' : ''}" style="--c:${color(x.id)}"><button type="button" data-hide="${x.id}" aria-label="Show ${esc(x.name)} in the graph" title="Show or hide it in the graph" aria-pressed="false"><i class="dot"></i></button><button type="button" data-step="${x.id}" aria-pressed="${cs.includes(x.id)}">${esc(x.name)}</button></span>`).join('') + '<button type="button" data-newctx aria-label="New context">+</button>'; $('lens').scrollLeft = at;
+  const g = nb.absolved(); $('ground').innerHTML = `<span>ABSURDOS</span>${'<i></i>'.repeat(Math.min(g.length, 8))}<small>${g.length ? `${g.length} absolved` : ''}</small>`;
+}
+$('lens').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.hide) { hiddenTies.has(d.hide) ? hiddenTies.delete(d.hide) : hiddenTies.add(d.hide); pref.set('hide', [...hiddenTies]); drawTop(); regraph(); }
+  else if (d.step) { refit = true; go(() => nb.step(d.step)); } else if ('all' in d) { refit = true; go(() => { const l = nb.c.loc; if (l.peer || l.ctxs[0] !== nb.home) nb.c.go({ peer: null, ctxs: [nb.home] }); }); }
+  else askName('New context', '', 'Make it', n => nb.newContext(n.trim().replace(/^>/, '')), 'You can also just write #name in a note.'); };
+$('ground').onclick = () => { commit(); const list = nb.absolved(); dialog(`<h2>ABSURDOS</h2><p>${list.length ? 'These were absolved. Each keeps its ID, and comes back with its ties.' : 'Nothing has been absolved.'}</p>${list.map(x => `<div class="tie"><span style="flex:1">${esc(x.name)} <span class="dim">${x.id}</span></span><button type="button" data-back="${x.id}">Bring back</button></div>`).join('')}<div class="end"><button type="button" data-shut>Close</button></div>`, d => { d.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { if (attempt(() => (nb.restore(b.dataset.back), true))) { d.close(); if (b.dataset.back[0] === 'P') openNote(b.dataset.back); else refresh(); } }); }); };
+const travel = fn => { const was = nb.c.loc.ctxs.join(); commit(); fn(); refit = nb.c.loc.ctxs.join() !== was; refresh(); };
+$('back').onclick = () => travel(() => nb.back()); $('fwd').onclick = () => travel(() => nb.forward());
+$('undo').onclick = () => { commit(); const l = nb.c.undo.at(-1)?.label; nb.undo(); dirty = false; refresh(); if (l) toast(`Undid ${l}.`); };
+$('new').onclick = newNote; $('find').onclick = () => finder();
+function finder() {
+  commit(); dialog('<h2>Search</h2><input id="q" type="search" autocomplete="off" aria-label="Search names and text"><div id="chain"></div><div id="next"></div><div id="hits"></div>', d => {
+    const q = d.querySelector('#q'), show = () => {
+      const s = nb.search(q.value.trim()), named = q.value.trim() ? s.named : nb.peers().map(id => ({ id, as: nb.label(id) })).sort((a, b) => nb.c.get(b.id).modified.localeCompare(nb.c.get(a.id).modified));
+      d.querySelector('#chain').textContent = s.chain.length ? 'ABSURDOS → ' + s.chain.join(' → ') : '';
+      d.querySelector('#next').innerHTML = s.next.map(n => { const last = [...n].pop(); return `<button type="button" data-n="${esc(n)}" aria-label="Go on to ${esc(n)}">${last === ' ' ? '␣' : esc(last)}</button>`; }).join('');
+      d.querySelector('#hits').innerHTML = s.ctxs.filter(() => q.value.trim()).map(c => `<button type="button" class="link" data-ctx="${c.id}">${dot(c.id)}<b>${esc(c.name)}</b><small>context</small></button>`).join('') + named.slice(0, 40).map(h => noteRow(h.id, h.as !== nb.label(h.id) ? `named ${h.as}` : '')).join('') + s.rest.slice(0, 40).map(h => noteRow(h.id, h.bit)).join('') || '<p class="dim">Nothing found.</p>';
+    };
+    d.querySelector('#next').onclick = e => { const b = e.target.closest('[data-n]'); if (b) { q.value = b.dataset.n; show(); q.focus(); } };
+    d.querySelector('#hits').onclick = e => { const b = e.target.closest('button'); if (!b) return; d.close(); if (b.dataset.id) openNote(b.dataset.id); else through([b.dataset.ctx]); };
+    q.oninput = show; q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('#hits button')?.click(); } else if (e.key === 'ArrowDown') { e.preventDefault(); d.querySelector('#hits button')?.focus(); } }; show(); q.focus();
+  });
+}
+$('more').onclick = () => { commit(); const top = self === self.top; dialog(`<h2>Your notebook</h2><p>${plural(nb.peers().length, 'note')}, kept in this browser only.</p><div class="row"><button type="button" id="mfile">Import markdown files</button><button type="button" id="mdir">Import a folder or vault</button><button type="button" id="mcopy">Copy a backup</button>${top ? '<button type="button" id="mdown">Download a backup</button>' : ''}<button type="button" id="mback">Restore a backup</button></div><p class="dim">An imported folder becomes a Contained context, with its subfolders as peers.</p><h2 style="margin-top:20px">Start over</h2><div class="row"><button type="button" id="msample">With the sample notes</button><button type="button" id="mempty">With nothing</button></div><div class="end"><button type="button" data-shut>Close</button></div>`, d => {
+  const on = (i, fn) => { const b = d.querySelector('#' + i); if (b) b.onclick = () => { d.close(); fn(); }; };
+  on('mfile', () => $('files').click()); on('mdir', () => $('folder').click()); on('mcopy', () => copy(JSON.stringify(nb.backup())));
+  on('mdown', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(nb.backup())], { type: 'application/json' })); a.download = `condex-notes-${new Date().toLocaleDateString('sv')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
+  on('mback', () => dialog('<h2>Restore a backup</h2><form><label for="paste">Paste the backup, or choose its file</label><textarea id="paste" rows="5" style="font-family:var(--mono)"></textarea><p>It replaces the notes you have now.</p><div class="end"><button type="button" data-shut>Cancel</button><button type="button" id="bfile">Choose a file</button><button class="main">Restore</button></div></form>', d => { d.querySelector('#bfile').onclick = () => { d.close(); $('files').click(); }; d.querySelector('form').onsubmit = e => { e.preventDefault(); if (attempt(() => (useBackup(d.querySelector('textarea').value), true))) d.close(); }; }));
+  const over = (make, t) => confirmBox('Start over?', `All ${plural(nb.peers().length, 'note')} here will be replaced, and this can’t be undone. ${t}`, 'Start over', () => { swap(make()); });
+  on('msample', () => over(Notebook.sample, 'You will get the sample notes back.')); on('mempty', () => over(() => new Notebook(), 'You will get an empty notebook.'));
+}); };
+function swap(m) { nb = m; dirty = false; shown = null; pos = {}; nodes = new Map(); refit = true; refresh(); }
+function useBackup(t) { let d; try { d = JSON.parse(t); } catch { nb.fail('That isn’t a Condex notes backup.'); } swap(Notebook.check(d)); toast('Restored.'); }
+async function bring(list) {
+  const fs = [...list]; if (!fs.length) return; commit();
+  try { if (fs.length === 1 && /\.json$/i.test(fs[0].name)) { const t = await fs[0].text(); Notebook.check(JSON.parse(t)); return confirmBox('Restore this backup?', 'It replaces the notes you have now.', 'Restore', () => attempt(() => useBackup(t))); }
+    const files = await Promise.all(fs.filter(f => /\.(md|markdown|txt)$/i.test(f.name)).map(async f => ({ path: f.webkitRelativePath || f.name, text: await f.text() }))), r = nb.bring(files); if (r.ctx) nb.through([r.ctx]); refit = true; refresh(); toast(`Imported ${plural(r.notes, 'note')}${r.folders ? ` and ${plural(r.folders, 'folder')} into >${nb.label(r.ctx)}` : ''}.`, 5000);
+  } catch (e) { toast(e instanceof SyntaxError ? 'That isn’t a Condex notes backup.' : e.message, 6000); }
+}
+for (const i of ['files', 'folder']) $(i).onchange = e => { const l = [...e.target.files]; e.target.value = ''; bring(l); };
+document.ondragover = e => e.preventDefault(); document.ondrop = e => { if (e.dataTransfer.files.length) { e.preventDefault(); bring(e.dataTransfer.files); } };
+const tabs = () => { const n = document.body.classList.contains('note'); $('tmap').setAttribute('aria-pressed', !n); $('tnote').setAttribute('aria-pressed', n); $('tnote').textContent = here() ? 'Note' : 'List'; };
+$('tmap').onclick = () => { commit(); document.body.classList.remove('note'); refresh(); }; $('tnote').onclick = () => { document.body.classList.add('note'); refresh(); };
+
+// ---------- console ----------
+const hist = []; let hat = 0;
+$('conb').onclick = () => { const c = $('con'); c.hidden = !c.hidden; $('conb').setAttribute('aria-expanded', !c.hidden); $('conb').setAttribute('aria-pressed', !c.hidden); if (!c.hidden) $('cin').focus(); };
+$('cform').onsubmit = e => { e.preventDefault(); const i = $('cin'), v = i.value, o = $('cout'); if (!v.trim()) return; i.value = ''; hist.push(v); hat = hist.length; commit();
+  const say = segs => { const p = document.createElement('div'); for (const [t, k] of segs) { const s = document.createElement('span'); s.textContent = t; if (k) s.className = k; p.append(s); } o.append(p); };
+  say([['$ ' + v, 'dim']]); const r = nb.run(v); if (r.clear) o.textContent = ''; r.lines.forEach(say); while (o.childElementCount > 400) o.firstChild.remove(); refresh(); o.scrollTop = o.scrollHeight; };
+$('cin').onkeydown = e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); hat = Math.max(0, Math.min(hist.length, hat + (e.key === 'ArrowUp' ? -1 : 1))); e.target.value = hist[hat] || ''; } };
+
+// ---------- the graph ----------
+const cv = $('cv'), g2 = cv.getContext('2d'); let W = 0, H = 0, view = { x: 0, y: 0, k: 1 }, nodes = new Map(), lines = [], groups = [], heat = 0, refit = true, hover = null, near = false, depth = 1, tying = false, drag = null, raf = 0, treeOf = null;
+const seeded = s => { let h = 7; for (const c of s) h = h * 31 + c.charCodeAt(0) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
+function regraph() {
+  const me = here(), g = nb.graph(near && me ? me : null, depth), cs = nb.c.loc.ctxs, had = nodes, deg = {}; nodes = new Map();
+  const vis = t => !hiddenTies.has(t.ctx), focus = t => g.home || (near && me) || cs.includes(t.ctx);
+  const ls = g.lines.filter(vis); for (const t of ls) { deg[t.a] = (deg[t.a] || 0) + 1; deg[t.b] = (deg[t.b] || 0) + 1; }
+  const place = (key, by) => { const o = had.get(key); if (o) return { x: o.x, y: o.y, vx: 0, vy: 0 }; const p = pos[key]; if (p) return { x: p[0], y: p[1], vx: 0, vy: 0 }; const b = by && (nodes.get(by) || had.get(by)), a = seeded(key) * 6.283, r = b ? 60 : 60 + 260 * Math.sqrt(seeded(key + 'r')); return { x: (b ? b.x : 0) + Math.cos(a) * r, y: (b ? b.y : 0) + Math.sin(a) * r, vx: 0, vy: 0 }; };
+  for (const id of g.ids) { const first = ls.find(t => (t.a === id && nodes.has(t.b)) || (t.b === id && nodes.has(t.a))); nodes.set(id, { id, name: nb.label(id), r: 9 + Math.min(11, 2.4 * Math.sqrt(deg[id] || 0)), rim: [], bare: !nb.media(id), ...place(id, first && (first.a === id ? first.b : first.a)) }); }
+  for (const [c, m] of g.groups) for (const id of m) if (c !== nb.linksCtx) nodes.get(id).rim.push(color(c));
+  lines = []; const by = {}; for (const t of ls) if (t.a !== t.b) { const k = [t.a, t.b].sort().join(); (by[k] = by[k] || []).push(t); }
+  for (const l of Object.values(by)) l.forEach((t, i) => lines.push({ a: nodes.get(t.a), b: nodes.get(t.b), c: color(t.ctx), arrow: nb.c.has(t.ctx, 'Directed'), off: (i - (l.length - 1) / 2) * (t.a < t.b ? 1 : -1), dim: !focus(t), name: nb.label(t.ctx) }));
+  for (const x of g.ghosts.slice(0, 200)) { const k = '?' + x.name.toLowerCase(), from = [...x.from]; nodes.set(k, { id: k, ghost: x.name, name: x.name, r: 8, rim: [], ...place(k, from[0]) }); for (const f of from) lines.push({ a: nodes.get(f), b: nodes.get(k), c: '#777', ghost: true, off: 0 }); }
+  groups = [...g.groups].filter(([c]) => vis({ ctx: c }) && c !== nb.linksCtx && !cs.includes(c)).map(([c, m]) => ({ c, name: nb.label(c), color: color(c), m: m.map(id => nodes.get(id)) }));
+  treeOf = null; if (!near && cs.length === 1 && nb.c.has(cs[0], 'Contained')) { const d = nb.depths(cs[0], g.ids); treeOf = cs[0]; for (const [id, k] of d) if (nodes.has(id)) nodes.get(id).deep = k; }
+  $('near').disabled = !me; $('hint').textContent = !nodes.size ? '' : tying ? 'Drag from one note to another to tie them.' : `${plural(g.ids.length, 'note')}, ${plural(ls.length, 'tie')}`;
+  const same = had.size === nodes.size && [...nodes.keys()].every(k => had.has(k)); heat = Math.max(heat, same ? .25 : had.size ? .7 : 1);
+  if (refit || !had.size || still.matches) { for (let i = 0, n = nodes.size > 600 ? 40 : 220; i < n; i++) step(1 - i / n * .8); heat = still.matches ? 0 : .15; if (refit) { fit(); refit = false; } }
+  wake();
+}
+function step(h) {
+  const ns = [...nodes.values()], cell = 260, grid = new Map(), many = ns.length > 250;
+  for (const n of ns) { const k = Math.floor(n.x / cell) + ',' + Math.floor(n.y / cell); let l = grid.get(k); if (!l) grid.set(k, l = []); l.push(n); }
+  for (const n of ns) { const cx = Math.floor(n.x / cell), cy = Math.floor(n.y / cell); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const o of grid.get(cx + i + ',' + (cy + j)) || []) { if (o === n) continue; let dx = n.x - o.x, dy = n.y - o.y, d2 = dx * dx + dy * dy; if (d2 > cell * cell) continue; if (d2 < 1) { const s = n.id < o.id ? 1 : -1; dx = s; dy = s * .4; d2 = 1; } const f = Math.min(9, 5200 / d2) * h / Math.sqrt(d2) * (many ? .7 : 1); n.vx += dx * f; n.vy += dy * f; } }
+  for (const l of lines) { const dx = l.b.x - l.a.x, dy = l.b.y - l.a.y, d = Math.hypot(dx, dy) || 1, f = (d - 105) / d * .035 * h * (l.dim ? .3 : 1); l.a.vx += dx * f; l.a.vy += dy * f; l.b.vx -= dx * f; l.b.vy -= dy * f; }
+  for (const g of groups) { let x = 0, y = 0; for (const n of g.m) { x += n.x; y += n.y; } x /= g.m.length; y /= g.m.length; for (const n of g.m) { n.vx += (x - n.x) * .012 * h; n.vy += (y - n.y) * .012 * h; } }
+  for (const n of ns) { n.vx -= n.x * .004 * h; if (treeOf && n.deep !== undefined) n.vy += ((n.deep - 1) * 125 - n.y) * .2 * h; else n.vy -= n.y * .006 * h; n.vx *= .8; n.vy *= treeOf ? .6 : .8; if (drag && drag.node === n) { n.vx = n.vy = 0; continue; } n.x += n.vx; n.y += n.vy; }
+}
+function fit() { if (!nodes.size || !W || !H) return; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const n of nodes.values()) { a = Math.min(a, n.x); b = Math.min(b, n.y); c = Math.max(c, n.x); d = Math.max(d, n.y); } const k = Math.min(1.5, Math.max(.12, Math.min((W - 130) / Math.max(1, c - a), (H - 170) / Math.max(1, d - b)))); view = { k, x: W / 2 - (a + c) / 2 * k, y: (H + 30) / 2 - (b + d) / 2 * k }; }
+function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+function frame() { raf = 0; if (heat > .01) { step(heat); heat *= .97; for (const n of nodes.values()) if (!n.ghost) pos[n.id] = [Math.round(n.x), Math.round(n.y)]; } draw(); if (heat > .01) wake(); }
+function hull(ps) { ps.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const half = l => { const o = []; for (const p of l) { while (o.length > 1 && (o.at(-1)[0] - o.at(-2)[0]) * (p[1] - o.at(-2)[1]) - (o.at(-1)[1] - o.at(-2)[1]) * (p[0] - o.at(-2)[0]) <= 0) o.pop(); o.push(p); } o.pop(); return o; }; return [...half(ps), ...half([...ps].reverse())]; }
+function draw() {
+  const dpr = devicePixelRatio || 1, { k, x: ox, y: oy } = view, me = here(), lit = hover && nodes.has(hover) ? new Set([hover]) : null; if (!W || !H) return;
+  g2.setTransform(dpr, 0, 0, dpr, 0, 0); g2.clearRect(0, 0, W, H); const X = n => n.x * k + ox, Y = n => n.y * k + oy; g2.lineCap = 'round'; g2.lineJoin = 'round';
+  if (lit) for (const l of lines) { if (l.a.id === hover) lit.add(l.b.id); if (l.b.id === hover) lit.add(l.a.id); }
+  if (!nodes.size) { g2.fillStyle = '#a3a3a3'; g2.textAlign = 'center'; g2.font = "500 17px 'Shantell Sans',cursive"; g2.fillText('No notes here yet', W / 2, H / 2); }
+  const tags = [], tick = performance.now();
+  for (const g of groups) { const ps = []; for (const n of g.m) for (let i = 0; i < 10; i++) { const a = i * .6283, r = 34 * Math.max(.6, k); ps.push([X(n) + Math.cos(a) * r, Y(n) + Math.sin(a) * r]); } const h = hull(ps); if (h.length < 3) continue; g2.beginPath(); h.forEach((p, i) => { const q = h[(i + 1) % h.length], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; i ? g2.quadraticCurveTo(p[0], p[1], m[0], m[1]) : g2.moveTo((h.at(-1)[0] + p[0]) / 2, (h.at(-1)[1] + p[1]) / 2) || g2.quadraticCurveTo(p[0], p[1], m[0], m[1]); }); g2.closePath(); g2.globalAlpha = .09; g2.fillStyle = g.color; g2.fill(); g2.globalAlpha = .5; g2.strokeStyle = g.color; g2.lineWidth = 1.5; g2.setLineDash([3, 6]); g2.stroke(); g2.setLineDash([]); g2.globalAlpha = 1; const t = h.reduce((a, b) => b[1] < a[1] ? b : a); tags.push([g, t[0], t[1] - 7]); }
+  for (const l of lines) {
+    const x1 = X(l.a), y1 = Y(l.a), x2 = X(l.b), y2 = Y(l.b), d = Math.hypot(x2 - x1, y2 - y1) || 1, bend = l.off * 30 * k, mx = (x1 + x2) / 2 - (y2 - y1) / d * bend, my = (y1 + y2) / 2 + (x2 - x1) / d * bend, on = lit && (l.a.id === hover || l.b.id === hover);
+    g2.globalAlpha = lit && !on ? .12 : l.dim ? .28 : .9; g2.strokeStyle = l.c; g2.lineWidth = Math.max(1, (on ? 3 : 2) * Math.min(1.2, Math.max(.6, k))); if (l.ghost) g2.setLineDash([4, 5]); g2.beginPath(); g2.moveTo(x1, y1); g2.quadraticCurveTo(mx, my, x2, y2); g2.stroke(); g2.setLineDash([]);
+    if (l.arrow && k > .35) { const e = Math.hypot(x2 - mx, y2 - my) || 1, ux = (x2 - mx) / e, uy = (y2 - my) / e, r = size(l.b) + 3, px = x2 - ux * r, py = y2 - uy * r, s = 9 * Math.min(1.1, Math.max(.7, k)); g2.fillStyle = l.c; g2.beginPath(); g2.moveTo(px, py); g2.lineTo(px - ux * s - uy * s * .5, py - uy * s + ux * s * .5); g2.lineTo(px - ux * s + uy * s * .5, py - uy * s - ux * s * .5); g2.fill(); }
+  }
+  g2.globalAlpha = 1; if (drag && drag.tie) { g2.strokeStyle = '#ececec'; g2.lineWidth = 2; g2.setLineDash([6, 6]); g2.beginPath(); g2.moveTo(X(drag.node), Y(drag.node)); g2.lineTo(drag.x, drag.y); g2.stroke(); g2.setLineDash([]); }
+  for (const n of nodes.values()) {
+    const x = X(n), y = Y(n), r = size(n); if (x < -90 || y < -50 || x > W + 90 || y > H + 50) continue; g2.globalAlpha = lit && !lit.has(n.id) ? .2 : 1;
+    g2.beginPath(); g2.arc(x, y, r, 0, 7); g2.fillStyle = n.id === me ? '#ececec' : '#1b1b1b'; g2.fill(); const rim = n.rim.length ? n.rim : [n.ghost ? '#777' : '#a8a8a8']; g2.lineWidth = Math.max(1.5, Math.min(3, 3 * k)); if (n.ghost || n.bare) g2.setLineDash([3, 5]);
+    rim.forEach((c, i) => { g2.beginPath(); g2.strokeStyle = c; g2.arc(x, y, r, -1.57 + i * 6.283 / rim.length, -1.57 + (i + 1) * 6.283 / rim.length); g2.lineCap = 'butt'; g2.stroke(); }); g2.setLineDash([]);
+  }
+  g2.textAlign = 'center'; g2.lineWidth = 4; g2.strokeStyle = '#121212';
+  const taken = [], first = n => (n.id === me || n.id === hover ? 100 : 0) + n.r;
+  for (const n of [...nodes.values()].sort((a, b) => first(b) - first(a))) { const big = n.id === me || n.id === hover || (lit && lit.has(n.id)), fade = big ? 1 : Math.max(0, Math.min(1, (k - (n.r > 14 ? .25 : .42)) / .18)); if (!fade || (lit && !lit.has(n.id))) continue; g2.globalAlpha = fade; g2.font = `${n.id === me ? 700 : 500} ${n.id === me ? 16 : 14}px 'Shantell Sans','Comic Sans MS',cursive`; const t = n.name.length > 24 && !big ? n.name.slice(0, 23) + '…' : n.name, y = Y(n) + size(n) + 16, w = g2.measureText(t).width / 2, x = X(n); if (!big && taken.some(o => Math.abs(o[1] - y) < 15 && Math.abs(o[0] - x) < o[2] + w)) continue; taken.push([x, y, w]); g2.strokeText(t, x, y); g2.fillStyle = n.ghost ? '#a3a3a3' : '#fff'; g2.fillText(t, x, y); }
+  g2.globalAlpha = lit ? .25 : 1; g2.font = "700 16px 'Shantell Sans','Comic Sans MS',cursive"; for (const [g, x, y] of tags) { const tx = Math.max(50, Math.min(W - 50, x)); let ty = Math.max(74, y); while (tags.some(o => o[0] !== g && o[0].tag && o[0].drawn === tick && Math.abs(o[0].tag[0] - tx) < 90 && Math.abs(o[0].tag[1] - ty) < 18)) ty += 19; g.drawn = tick; g2.strokeText(g.name, tx, ty); g2.fillStyle = g.color; g2.fillText(g.name, tx, ty); g.tag = [tx, ty, g2.measureText(g.name).width / 2 + 8]; } g2.globalAlpha = 1;
+}
+const size = n => n.r * Math.min(1.35, Math.max(.45, view.k)) * (n.id === here() ? 1.25 : 1);
+const hit = (x, y, slack = 6) => { let b = null, bd = 1e9; for (const n of nodes.values()) { const d = Math.hypot(n.x * view.k + view.x - x, n.y * view.k + view.y - y) - size(n); if (d < slack && d < bd) { b = n; bd = d; } } return b; };
+const fingers = new Map(), at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+const zoom = (f, x, y) => { const k = Math.max(.08, Math.min(4, view.k * f)); f = k / view.k; view = { k, x: x - (x - view.x) * f, y: y - (y - view.y) * f }; wake(); };
+cv.onpointerdown = e => { if (e.button) return; try { cv.setPointerCapture(e.pointerId); } catch {} const [x, y] = at(e); fingers.set(e.pointerId, [x, y]); if (fingers.size > 1) { drag = null; return; } const n = hit(x, y, e.pointerType === 'touch' ? 16 : 6); drag = { node: n, tie: tying && n && !n.ghost, sx: x, sy: y, x, y, moved: false }; };
+cv.onpointermove = e => {
+  const [x, y] = at(e), was = fingers.get(e.pointerId);
+  if (was && fingers.size === 2) { const o = [...fingers].find(f => f[0] !== e.pointerId)[1], a = Math.hypot(was[0] - o[0], was[1] - o[1]) || 1, b = Math.hypot(x - o[0], y - o[1]) || 1; view.x += (x - was[0]) / 2; view.y += (y - was[1]) / 2; zoom(b / a, (x + o[0]) / 2, (y + o[1]) / 2); fingers.set(e.pointerId, [x, y]); return; }
+  if (drag) { if (!drag.moved && Math.hypot(x - drag.sx, y - drag.sy) < 5) return; drag.moved = true; if (drag.tie) { hover = (hit(x, y) || drag.node).id; } else if (drag.node) { drag.node.x = (x - view.x) / view.k; drag.node.y = (y - view.y) / view.k; if (!still.matches) heat = Math.max(heat, .35); pos[drag.node.id] = [Math.round(drag.node.x), Math.round(drag.node.y)]; } else { view.x += x - drag.x; view.y += y - drag.y; } drag.x = x; drag.y = y; return wake(); }
+  if (e.pointerType === 'mouse') { const n = hit(x, y), id = n ? n.id : null; cv.classList.toggle('on', !!n || !!onTag(x, y)); if (id !== hover) { hover = id; wake(); } }
+};
+const onTag = (x, y) => groups.find(g => g.tag && Math.abs(x - g.tag[0]) < g.tag[2] && y < g.tag[1] + 8 && y > g.tag[1] - 20);
+cv.onpointerup = cv.onpointercancel = e => {
+  const d = drag, [x, y] = at(e); fingers.delete(e.pointerId); drag = null; if (!d) return; if (e.pointerType !== 'mouse') hover = null;
+  if (d.tie && d.moved) { hover = null; const o = hit(x, y, 16); wake(); if (o && o !== d.node && !o.ghost && e.type === 'pointerup') tieBox(d.node.id, o.id); return; }
+  if (d.moved) { keep(); return wake(); } if (e.type !== 'pointerup') return;
+  if (d.node) { if (d.node.ghost) makeNote(d.node.ghost); else openNote(d.node.id); } else { const g = onTag(x, y); if (g) through([g.c]); }
+};
+cv.onpointerleave = () => { if (hover && !drag) { hover = null; wake(); } };
+cv.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = at(e); zoom(Math.exp(-e.deltaY * (e.deltaMode ? .05 : e.ctrlKey ? .01 : .0016)), x, y); }, { passive: false });
+$('fit').onclick = () => { fit(); wake(); };
+$('near').onclick = e => { near = !near; e.currentTarget.setAttribute('aria-pressed', near); $('depth').hidden = !near; refit = true; regraph(); };
+$('depth').onchange = e => { depth = +e.target.value; refit = true; regraph(); };
+$('tie').onclick = e => { tying = !tying; e.currentTarget.setAttribute('aria-pressed', tying); cv.classList.toggle('tying', tying); regraph(); };
+const ro = new ResizeObserver(() => { const w = cv.clientWidth, h = cv.clientHeight, first = !W; if (!w || !h) return; const dpr = devicePixelRatio || 1; view.x += first ? 0 : (w - W) / 2; view.y += first ? 0 : (h - H) / 2; W = w; H = h; cv.width = w * dpr; cv.height = h * dpr; if (first) fit(); draw(); }); ro.observe(cv);
+const ro2 = new ResizeObserver(() => { if (!$('text').hidden) grow(); }); ro2.observe($('scroll'));
+
+function refresh() { if (near && !here()) { near = false; $('near').setAttribute('aria-pressed', false); $('depth').hidden = true; } drawTop(); drawNote(); regraph(); tabs(); keep(); }
+document.addEventListener('keydown', e => { const m = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(); if (m && (k === 'k' || k === 'o') && !e.shiftKey) { e.preventDefault(); finder(); } else if (m && k === 'e' && here()) { e.preventDefault(); $('mode').click(); } else if (e.altKey && !m && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.matches('input,textarea')) { e.preventDefault(); $(e.key === 'ArrowLeft' ? 'back' : 'fwd').click(); } });
+refresh(); if (lost) toast('Your saved notes couldn’t be read, so this is the sample. The old data is kept in this browser.', 9000);
+document.fonts?.ready.then(() => { wake(); if (editing) grow(); });
+self.condexNotes = () => ({ nb, nodes, view }); // for the tests and the curious
+})();
+</script>
+</body>
+</html>

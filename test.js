@@ -76,3 +76,4 @@ const names=['a','b','c','Condex','MyIcon','Projects','P-2','P-4'],cs=['>Files',
 for(let i=0;i<1500;i++){const l=R([()=>`Tie ${R(names)} ${R(names)} ${R(cs)}`,()=>`Xtie ${R(names)} ${R(names)} ${R(cs)}`,()=>`ABS ${R(names)} ${R(['',R(cs)])}`,()=>'Und',()=>`ABS ${R([...names,...cs])} all`,()=>`New peer ${R(names)}`,()=>`Sch ${R(cs)} ${R(['Free','Indexed','Loopless','Exclusive','Contained'])}`,()=>`Nm ${R(names)} ${R(names)}`,()=>`Trv ${R(names)}`,()=>'Vw',()=>`Vt ${R(names)}`,()=>'Bck',()=>'Fwd'])();
  let r=x.exec(l);if(r.asking)x.exec(R(['y','n']));assert(x.s.next.P>=seen);seen=x.s.next.P;for(const c of x.all('C'))assert.equal(x.check(c.id,c.sch).length,0,l);for(const p of x.all('P'))assert.equal(x.ends(p.id).filter(t=>t.ctx==='C-2').length,1,l)}
 console.log('ok');
+require('./notes-test.js');

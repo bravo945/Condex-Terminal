@@ -1,12 +1,12 @@
 // Runs the Condex terminal on your own computer, so Git can pull repos directly.
-//   node server.js            then open http://localhost:8080
+//   node server.js            then open http://localhost:8080, or /notes for the notebook
 //   PORT=3000 node server.js  uses another port
 // It only answers this computer. To let others in, set HOST=0.0.0.0; they could then pull public repos through it.
 // Needs Node 18 or newer, and nothing else.
 'use strict';
 const http = require('http'), https = require('https'), fs = require('fs'), path = require('path'), { address } = require('./git.js');
 const PORT = +process.env.PORT || 8080, HOST = process.env.HOST || '127.0.0.1', MAX = 150 * 1024 * 1024;
-const FILES = { '/': 'index.html', '/index.html': 'index.html', '/condex.js': 'condex.js', '/git.js': 'git.js' };
+const FILES = { '/': 'index.html', '/index.html': 'index.html', '/condex.js': 'condex.js', '/git.js': 'git.js', '/notes': 'notes.html', '/notes.html': 'notes.html', '/notes.js': 'notes.js' };
 
 // Follows redirects, but only between the Git hosts themselves
 function get(url, left = 5) {
