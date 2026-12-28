@@ -60,6 +60,10 @@ const sound = n => {
   n.run('ABS >Model all'); n.run('n'); eq(n.graph(p, 1).ids.includes(id(n, 'Peers')), true);
   const m = N.check(JSON.parse(JSON.stringify(n.backup()))); eq(m.peers().length, n.peers().length); eq(m.c.all('T').length, n.c.all('T').length); assert.throws(() => N.check({}), /backup/);
 }
+{ // notes without a context: plain links don't count, any other tie does, from either end
+  const n = new N(), a = n.create('A', '[[B]]'), b = n.create('B'), c = n.create('C', '#X'), d = n.create('D', '[[>Y, E]]'), e = n.create('E'), names = () => n.loose().map(p => n.label(p)).join('');
+  eq(names(), 'AB'); eq(n.graph(null, 1, n.loose()).lines.length, 1); n.write(c, ''); eq(names(), 'ABC'); n.write(b, '#X'); eq(names(), 'AC'); n.absolve(b, ctx(n, 'X')); eq(names(), 'ABC');
+}
 { // a folder of markdown becomes a Contained context
   const n = new N(), r = n.bring([{ path: 'V/a.md', text: '[[b]] [[sub/c]]' }, { path: 'V/sub/b.md', text: '' }, { path: 'V/sub/c.md', text: '#x' }, { path: 'V/.obsidian/x.md', text: '' }, { path: 'V/p.png', text: '' }]);
   eq(r.notes, 3); eq(r.folders, 2); eq(tied(n, id(n, 'sub'), id(n, 'b'), 'V'), 1); eq(tied(n, id(n, 'a'), id(n, 'c'), 'Links'), 1); sound(n); n.undo(); eq(n.peers().length, 0);
