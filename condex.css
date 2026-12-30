@@ -1,0 +1,32 @@
+/* What the Condex pages share on top of style.css. style.css is the design and stays as it was given;
+   its rules are in layers, so anything here or in a page wins without !important. */
+:root {
+  /* One colour for each context, in turn */
+  --c0: #db9639; --c1: #4a9fd8; --c2: #3cbf74; --c3: #d983c2; --c4: #e8d67c; --c5: #a08ff2; --c6: #4fc4bd; --c7: #f5705c;
+  --hover-line: inset 0 -3px var(--on-gold);
+}
+/* The light theme needs darker inks than the dark one to stay readable */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) { --green: #1b7a43; --red: #b3261e; --blue: #1f6596; --c0: #8a5a12; --c1: #1f6596; --c2: #1b7a43; --c3: #983c7f; --c4: #6b6100; --c5: #5b46c0; --c6: #0f6b66; --c7: #b3261e; }
+}
+:root[data-theme="light"] { --green: #1b7a43; --red: #b3261e; --blue: #1f6596; --c0: #8a5a12; --c1: #1f6596; --c2: #1b7a43; --c3: #983c7f; --c4: #6b6100; --c5: #5b46c0; --c6: #0f6b66; --c7: #b3261e; }
+
+/* One screen that doesn't scroll, so the root size stays put */
+html { font-size: 100%; }
+html, body { block-size: 100%; }
+body { min-block-size: 0; display: grid; overflow: hidden; font-size: 15px; line-height: 1.6; }
+* { min-inline-size: 0; }
+
+/* Every button is a .btn */
+button { background: transparent; color: var(--gold); border: var(--border); border-radius: var(--radius); min-block-size: 44px; min-inline-size: 44px; padding: 0 var(--space-3); font-size: 14px; line-height: 1.2; transition: background-color var(--ease), color var(--ease); }
+button:active, button[aria-pressed="true"] { background: var(--gold); color: var(--on-gold); box-shadow: var(--hover-line); }
+button:disabled { opacity: .45; cursor: not-allowed; }
+@media (hover: hover) { button:not(:disabled):hover { background: var(--gold); color: var(--on-gold); box-shadow: var(--hover-line); } }
+button.main { background: var(--gold); color: var(--on-gold); border-color: var(--gold); font-weight: 700; }
+@media (hover: hover) { button.main:not(:disabled):hover { background: transparent; color: var(--gold); box-shadow: none; } }
+
+header.bar { grid-column: 1/-1; flex-wrap: nowrap; gap: var(--space-2); padding-block: var(--space-2); position: static; }
+h1 { font-size: 19px; white-space: nowrap; }
+
+/* Words in the shell's output */
+.dim { color: var(--text-muted); } .err { color: var(--red); } .ctx, .cmd, .abs { color: var(--gold); } .peer, .prop { color: var(--blue); } .str, .val { color: var(--green); } .abs { font-weight: 700; }

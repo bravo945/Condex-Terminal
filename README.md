@@ -54,6 +54,7 @@ What you make in Condex is saved in your browser, for the address you open it at
 
 - `condex.js`: the model and the shell
 - `notes.html`, `notes.js`: the notebook's screen, and how notes and links become peers and ties
+- `style.css`: the design, shared by every page. `condex.css`: what the pages add to it, such as the context colours
 - `git.js`: reads Git repositories into Condex
 - `index.html`: the screen and the live graph
 - `server.js`: serves the page and fetches repositories
