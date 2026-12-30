@@ -21,6 +21,8 @@ A markdown notebook kept in a Condex, with a graph as its explorer. Notes are pe
 | `[[>Inspires, >Cites, Peers]]` | a tie in each |
 | `#Model` or `[[>Model]]` | this note, placed in `>Model` |
 
+The graph opens on the notes that are in no context, and each context opens from its name above it. Plain links don't count as a context. **All** draws every note at once.
+
 A context's schemites apply to these ties. A link that breaks a rule stays in the text, but makes no tie, and the note says why. Importing a folder or an Obsidian vault makes a Contained context, with its subfolders as peers.
 
 The notebook and the terminal keep separate communities, each saved in your browser. Back up the notebook from its menu.

@@ -47,6 +47,10 @@ const sound = n => {
   const n = new N(), b = n.create('B'), a = n.create('A', "#Old-one `#Old-one` [[>Old one, >X, B|b]] [[>'Old one']]"), k = ctx(n, 'Old-one'); n.renameContext(k, 'New one');
   eq(n.text(a), '#New-one `#Old-one` [[>New one, >X, B|b]] [[>New one]]'); eq(n.c.all('C').filter(c => /one/.test(c.name)).length, 1); sound(n); assert.throws(() => n.renameContext(k, 'links'), /exists/);
 }
+{ // notes without a context: plain links don't count, any other tie does, from either end
+  const n = new N(), a = n.create('A', '[[B]]'), b = n.create('B'), c = n.create('C', '#X'), d = n.create('D', '[[>Y, E]]'), e = n.create('E'), names = () => n.loose().map(p => n.label(p)).join('');
+  eq(names(), 'AB'); eq(n.graph(null, 1, n.loose()).lines.length, 1); n.write(c, ''); eq(names(), 'ABC'); n.write(b, '#X'); eq(names(), 'AC'); n.absolve(b, ctx(n, 'X')); eq(names(), 'ABC');
+}
 { // half-typed tags make nothing
   const n = new N(), a = n.create('A'); n.write(a, 'x #to', 5); assert(!n.c.all('C').some(c => c.name === 'to')); n.write(a, 'x #topic ', 9); assert(n.c.isIn(ctx(n, 'topic'), a));
 }
