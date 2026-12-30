@@ -6,7 +6,7 @@
 'use strict';
 const http = require('http'), https = require('https'), fs = require('fs'), path = require('path'), { address } = require('./git.js');
 const PORT = +process.env.PORT || 8080, HOST = process.env.HOST || '127.0.0.1', MAX = 150 * 1024 * 1024;
-const FILES = { '/': 'index.html', '/index.html': 'index.html', '/condex.js': 'condex.js', '/git.js': 'git.js', '/notes': 'notes.html', '/notes.html': 'notes.html', '/notes.js': 'notes.js' };
+const FILES = { '/': 'index.html', '/index.html': 'index.html', '/condex.js': 'condex.js', '/git.js': 'git.js', '/notes': 'notes.html', '/notes.html': 'notes.html', '/notes.js': 'notes.js', '/style.css': 'style.css', '/condex.css': 'condex.css' };
 
 // Follows redirects, but only between the Git hosts themselves
 function get(url, left = 5) {
@@ -34,5 +34,5 @@ http.createServer((req, res) => {
   const u = new URL(req.url, 'http://localhost');
   if (req.method === 'GET' && u.pathname === '/pull') return pull(u.searchParams.get('repo') || '', res);
   const f = req.method === 'GET' && FILES[u.pathname]; if (!f) { res.writeHead(404); return res.end(); }
-  fs.readFile(path.join(__dirname, f), (e, data) => { if (e) { res.writeHead(500); return res.end(); } res.writeHead(200, { 'content-type': f.endsWith('.js') ? 'text/javascript; charset=utf-8' : 'text/html; charset=utf-8', 'cache-control': 'no-cache' }); res.end(data); });
+  fs.readFile(path.join(__dirname, f), (e, data) => { if (e) { res.writeHead(500); return res.end(); } res.writeHead(200, { 'content-type': ({ js: 'text/javascript', css: 'text/css' }[f.split('.').pop()] || 'text/html') + '; charset=utf-8', 'cache-control': 'no-cache' }); res.end(data); });
 }).listen(PORT, HOST, () => console.log(`Condex terminal: http://localhost:${PORT}`));
