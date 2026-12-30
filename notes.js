@@ -256,8 +256,14 @@ class Notebook {
   here() { const c = this.c; return c.view().filter(id => c.get(id).k === 'P' && !c.get(id).fixed); }
 
   // ---------- what the graph and the lists show ----------
-  graph(near, depth) {
-    const c = this.c, home = c.loc.ctxs.length === 1 && c.loc.ctxs[0] === this.home; let ids = new Set(this.here()); const L = this.look();
+  // Notes here that nobody has put in a context. >Links doesn't count, since every plain [[link]] is in it, and nor does a property's choice.
+  loose() {
+    const c = this.c, held = new Set(), skip = new Map();
+    for (const t of c.all('T')) { if (!skip.has(t.ctx)) { const x = c.get(t.ctx); skip.set(t.ctx, x.core || !!x.enumOf || x.id === this.linksCtx); } if (t.b !== ABSURDOS && !skip.get(t.ctx)) { held.add(t.a); held.add(t.b); } }
+    return this.here().filter(id => !held.has(id));
+  }
+  graph(near, depth, only) { // only: the notes to show, when not everything in this place
+    const c = this.c, home = c.loc.ctxs.length === 1 && c.loc.ctxs[0] === this.home; let ids = new Set(only || this.here()); const L = this.look();
     const ties = c.all('T').filter(t => t.ctx !== NAMES && t.ctx !== OWNS && t.b !== ABSURDOS && !c.get(t.ctx).core);
     if (near) {
       let ring = [near]; const seen = new Set(ring), by = new Map(); for (const t of ties) { this.push(by, t.a, t.b); this.push(by, t.b, t.a); }

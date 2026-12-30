@@ -3,46 +3,39 @@
 <head>
 <meta charset="utf-8">
 <title>Condex terminal</title>
-<meta name="claude:search" content="A simulated command shell for Condex, a file system where files are peers joined by ties in named contexts instead of folders. Type commands such as Vw, Tie and Trv at a prompt and watch a graph of the current peer redraw beside it, or hide the graph to use the full width. Dark screen with a monospace terminal and a hand-lettered node map. A Git command turns a repository’s zip into linked peers. Also: graph file system emulator, REPL, sandbox.">
+<meta name="claude:search" content="A simulated command shell for Condex, a file system where files are peers joined by ties in named contexts instead of folders. Type commands such as Vw, Tie and Trv at a prompt and watch a graph of the current peer redraw beside it, or hide the graph to use the full width. Black screen with gold accents, or cream in a light theme, with a monospace terminal and a node map. A Git command turns a repository’s zip into linked peers. Also: graph file system emulator, REPL, sandbox.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Shantell+Sans:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="condex.css">
 <style>
-:root{color-scheme:dark;--bg:#121212;--pit:#1b1b1b;--line:#333;--ink:#ececec;--dim:#9c9c9c;--orange:#e08a2c;--blue:#6db3f2;--green:#6cc784;--red:#ff7a70;
---mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;--hand:'Shantell Sans','Comic Sans MS',cursive}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--mono);display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.25fr) minmax(0,1fr);overflow:hidden}
-header{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:8px 16px;border-bottom:1px solid var(--line)}
-h1{font:700 24px/1.1 var(--hand);margin:0 auto 0 0;color:var(--orange)}
-h1 small{font:400 14px/1 var(--mono);color:var(--dim);white-space:nowrap}
-button{font:inherit;font-size:14px;color:var(--ink);background:var(--pit);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}
-button:hover{border-color:var(--dim)}
-:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+body{font-family:var(--font-mono);grid-template:auto minmax(0,1fr)/minmax(0,1.25fr) minmax(0,1fr)}
+header,button,svg{font-family:var(--font)}
+h1{margin-right:auto}h1 small{font:400 13px/1 var(--font-mono)}
 #term{grid-area:2/1;display:flex;flex-direction:column;min-height:0}
 #out{flex:1;overflow-y:auto;padding:14px 16px 4px;overflow-wrap:anywhere}
-#out p{margin:0;white-space:pre-wrap;min-height:1.6em}
+#out p{white-space:pre-wrap;min-height:1.6em}
 #out p.in{margin-top:12px}
-#out a{cursor:pointer;text-decoration:none}#out a:hover{text-decoration:underline}
-.dim{color:var(--dim)}.err,.ask{color:var(--red)}.ask{color:var(--ink);font-weight:600}.ctx,.cmd{color:var(--orange)}.peer,.prop{color:var(--blue)}.str,.val{color:var(--green)}.abs{color:#fff;font-family:var(--hand);font-weight:700}
-form{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;padding:8px 16px;border-top:1px solid var(--line);background:var(--pit)}
-#where{color:var(--orange);overflow-wrap:anywhere}
-#cmd{flex:1 1 200px;font:16px/1.5 var(--mono);height:44px;color:var(--ink);background:none;border:0;outline:0;caret-color:var(--orange);padding:0}
-form:focus-within{box-shadow:inset 0 2px var(--blue)}
-#keys{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;background:var(--pit)}#keys button{flex:none;color:var(--orange);background:var(--bg);padding:0 12px}
-#map{grid-area:2/2;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;position:relative}
-svg{flex:1;width:100%;min-height:0;display:block;font-family:var(--hand)}
-#lens{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;max-height:120px;overflow-y:auto}
-#lens button{padding:0 10px;font:500 14px var(--hand);display:flex;align-items:center;gap:7px}#lens i{width:10px;height:10px;border-radius:50%}
-#lens [aria-pressed=true]{background:#333;border-color:var(--ink)}
+#out a{cursor:pointer;text-decoration:none}
+@media(hover:hover){#out a:hover{color:var(--on-gold)}}
+.ask{font-weight:600}
+form{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;padding:8px 16px;border-top:2px solid var(--gold-dim);background:var(--surface-1)}
+#where{overflow-wrap:anywhere;margin:0;font-size:inherit}
+#cmd{flex:1 1 200px;width:auto;font-size:16px;height:44px;background:none;border:0;outline:0;padding:0}
+form:focus-within{box-shadow:inset 0 2px var(--gold)}
+#keys{display:flex;gap:6px;overflow-x:auto;padding:8px 16px;border-top:var(--border);scrollbar-width:thin}#keys button{flex:none}
+#map{grid-area:2/2;border-left:var(--border);display:flex;flex-direction:column;min-height:0;position:relative}
+#svg{flex:1;width:100%;min-height:0;display:block}
+#lens{display:flex;flex-wrap:wrap;gap:6px;padding:10px 14px;max-height:120px;overflow-y:auto;border-top:var(--border)}
+#lens button{display:flex;align-items:center;gap:7px}#lens i{width:10px;height:10px;border-radius:50%;outline:1px solid var(--canvas)}
 .node{cursor:pointer}.node:hover circle,.node:focus-visible circle{stroke-width:4}.node:focus-visible{outline:none}
-@media(max-width:760px){body{grid-template:auto minmax(170px,36%) minmax(0,1fr)/minmax(0,1fr);font-size:14px}#map{border:0;border-bottom:1px solid var(--line);grid-area:2/1}#term{grid-area:3/1}#lens{flex-wrap:nowrap;overflow-x:auto;padding:6px 12px;flex:none}#lens button{flex:none}header{padding:4px 12px}header button{padding:0 10px}h1{font-size:20px}#out,form,#keys{padding-inline:12px}}
-#out .pick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}#out .pick>*{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--pit);color:var(--ink);font-size:14px}#out .pick a{color:var(--blue)}
+@media(max-width:760px){body{grid-template:auto minmax(170px,36%) minmax(0,1fr)/minmax(0,1fr);font-size:14px}#map{border:0;border-bottom:var(--border);grid-area:2/1}#term{grid-area:3/1}#lens{flex-wrap:nowrap;overflow-x:auto;padding:6px 12px;flex:none}#lens button{flex:none}header.bar{padding:4px 12px}header button{padding:0 10px}h1{font-size:18px}#out,form,#keys{padding-inline:12px}}
+#out .pick{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}#out .pick a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:var(--border);font:14px var(--font)}
 body.solo{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}.solo #map{display:none}.solo #term{grid-area:2/1}
-@media(max-width:480px){header{flex-wrap:wrap;gap:6px;padding-bottom:8px}h1{flex:1 0 100%}header button{flex:1 1 auto;min-height:44px}}
+@media(max-width:480px){header.bar{flex-wrap:wrap;gap:6px;padding-bottom:8px}h1{flex:1 0 100%}header button{flex:1 1 auto}}
 </style>
 </head>
 <body>
-<header><h1>Condex terminal <small>v0.2</small></h1><button id="graph" type="button" aria-controls="map">Hide graph</button><button id="copy" type="button">Copy commands</button><button id="reset" type="button">Start over</button></header>
+<header class="bar"><h1>Condex terminal <small>v0.2</small></h1><button id="graph" type="button" aria-controls="map">Hide graph</button><button id="copy" type="button">Copy commands</button><button id="reset" type="button">Start over</button></header>
 <section id="map" aria-label="Graph around where you are"><svg id="svg"></svg><div id="lens" aria-label="Contexts"></div></section>
 <section id="term">
 <div id="out" role="log" aria-live="polite" tabindex="0"></div>
@@ -56,9 +49,8 @@ body.solo{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}.solo #map{display:none
 (async () => {
 const $ = i => document.getElementById(i), out = $('out'), cmd = $('cmd'), svg = $('svg');
 const KEY = 'condex-terminal-1', store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
-const COLORS = ['#e08a2c', '#6db3f2', '#6cc784', '#e58bd0', '#f0d264', '#a99bff', '#5fd6cf', '#ff8f7d'];
 const el = (n, a = {}, t) => { const e = document.createElementNS('http://www.w3.org/2000/svg', n); for (const k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; };
-const color = id => ({ 'C-1': '#9c9c9c', 'C-2': '#9c9c9c', 'C-3': '#ff7a70' })[id] || COLORS[(+id.split('-')[1] - 4) % COLORS.length];
+const color = id => ({ 'C-1': 'var(--text-muted)', 'C-2': 'var(--text-muted)', 'C-3': 'var(--red)' })[id] || `var(--c${(+id.split('-')[1] - 4) % 8})`;
 let shell, back = false, hist = [], at = 0, resetting = false;
 // The community is kept in IndexedDB, because a pulled repo is bigger than localStorage allows.
 const disk = await new Promise(ok => { try { const q = indexedDB.open(KEY, 1); q.onupgradeneeded = () => { q.result.createObjectStore('state'); q.result.createObjectStore('text'); }; q.onsuccess = () => ok(q.result); q.onerror = q.onblocked = () => ok(null); setTimeout(ok, 3000, null); } catch { ok(null); } });
@@ -136,9 +128,9 @@ function refresh() { save(); $('where').textContent = shell.pending || resetting
 function draw() {
   const W = svg.clientWidth, H = svg.clientHeight; svg.replaceChildren(); if (!W || !H) return;
   const loc = shell.loc, ground = Math.max(34, H * .11), ch = H - ground, cx = W / 2, cy = ch / 2 - 4, small = H < 260;
-  const base = el('g'); base.append(el('path', { d: `M0 ${ch + 7}Q${W * .2} ${ch - 5} ${W * .45} ${ch + 4}T${W} ${ch}V${H}H0Z`, fill: '#ececec' }), el('text', { x: 16, y: ch + ground * .68, fill: '#121212', 'font-size': 17, 'font-weight': 700 }, 'ABSURDOS'));
+  const base = el('g'); base.append(el('rect', { x: 0, y: ch, width: W, height: ground, fill: 'var(--surface-2)' }), el('rect', { x: 0, y: ch, width: W, height: 2, fill: 'var(--gold-dim)' }), el('text', { x: 16, y: ch + ground / 2 + 6, fill: 'var(--gold)', 'font-size': 15, 'font-weight': 700 }, 'ABSURDOS'));
   const gone = Object.values(shell.s.i).filter(x => x.gone && x.k === 'P').slice(-14);
-  gone.forEach((g, i) => { const c = el('circle', { cx: W - 18 - i * 15, cy: ch + ground * .56, r: 4.5, fill: 'none', stroke: '#777', 'stroke-width': 1.5 }); c.append(el('title', {}, g.id + ', absolved')); base.append(c); });
+  gone.forEach((g, i) => { const c = el('circle', { cx: W - 18 - i * 15, cy: ch + ground / 2 + 1, r: 4.5, fill: 'none', stroke: 'var(--text-muted)', 'stroke-width': 1.5 }); c.append(el('title', {}, g.id + ', absolved')); base.append(c); });
   svg.append(base);
   let hub, near = [], links = [];
   if (loc.peer) {
@@ -168,15 +160,15 @@ function draw() {
   const node = (id, r) => {
     const [x, y] = pos[id], isC = shell.get(id).k === 'C', main = id === hub, n = shell.label(id), cut = n.length > 16 ? n.slice(0, 15) + '…' : n;
     const cs = shell.all('C').filter(c => c.id !== 'C-3' && !c.core && shell.isIn(c.id, id)).map(c => color(c.id));
-    const g = el('g', { class: 'node', tabindex: 0, role: 'button', 'aria-label': 'Travel to ' + n }), rim = isC ? [color(id)] : cs.length ? cs : ['#9c9c9c'], len = 2 * Math.PI * r;
-    g.append(el('title', {}, id), el('circle', { cx: x, cy: y, r: Math.max(r, 22), fill: '#000', 'fill-opacity': 0, stroke: 'none' }), el('circle', { cx: x, cy: y, r, fill: main ? '#ececec' : '#1b1b1b' }));
+    const g = el('g', { class: 'node', tabindex: 0, role: 'button', 'aria-label': 'Travel to ' + n }), rim = isC ? [color(id)] : cs.length ? cs : ['var(--text-muted)'], len = 2 * Math.PI * r;
+    g.append(el('title', {}, id), el('circle', { cx: x, cy: y, r: Math.max(r, 22), fill: '#000', 'fill-opacity': 0, stroke: 'none' }), el('circle', { cx: x, cy: y, r, fill: main ? 'var(--gold)' : 'var(--surface-1)' }));
     rim.forEach((c, i) => g.append(el('circle', { cx: x, cy: y, r, fill: 'none', stroke: c, 'stroke-width': 3, 'stroke-dasharray': `${len / rim.length} ${len}`, 'stroke-dashoffset': -i * len / rim.length })));
-    g.append(el('text', { x, y: y + r + 17, 'text-anchor': 'middle', fill: '#fff', 'font-size': main ? 17 : 14, 'font-weight': main ? 700 : 500, stroke: '#121212', 'stroke-width': 4, 'paint-order': 'stroke' }, (isC ? '>' : '') + cut));
+    g.append(el('text', { x, y: y + r + 17, 'text-anchor': 'middle', fill: 'var(--text)', 'font-size': main ? 15 : 12.5, 'font-weight': main ? 700 : 400, stroke: 'var(--canvas)', 'stroke-width': 4, 'paint-order': 'stroke' }, (isC ? '>' : '') + cut));
     const go = () => { if (!shell.pending && !resetting) run('Trv ' + id); }; g.onclick = go; g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; svg.append(g);
   };
   near.forEach(id => node(id, small ? 10 : 14)); if (hub) node(hub, small ? 15 : 22);
-  if (!near.length) svg.append(el('text', { x: cx, y: hub ? cy + 66 : cy, 'text-anchor': 'middle', fill: '#9c9c9c', 'font-size': 15 }, hub ? 'No ties yet' : 'Nothing here yet'));
-  if (extra > 0) svg.append(el('text', { x: W - 14, y: 22, 'text-anchor': 'end', fill: '#9c9c9c', 'font-size': 14 }, `and ${extra} more`));
+  if (!near.length) svg.append(el('text', { x: cx, y: hub ? cy + 66 : cy, 'text-anchor': 'middle', fill: 'var(--text-muted)', 'font-size': 15 }, hub ? 'No ties yet' : 'Nothing here yet'));
+  if (extra > 0) svg.append(el('text', { x: W - 14, y: 22, 'text-anchor': 'end', fill: 'var(--text-muted)', 'font-size': 14 }, `and ${extra} more`));
   $('lens').replaceChildren(...shell.all('C').filter(c => !c.core).map(c => { const b = document.createElement('button'), i = document.createElement('i'); b.type = 'button'; i.style.background = color(c.id); b.append(i, c.name); b.setAttribute('aria-pressed', loc.ctxs.includes(c.id)); b.onclick = () => { if (!shell.pending && !resetting) run('Trv ' + c.id); }; return b; }));
 }
 const ro = new ResizeObserver(() => { draw(); out.scrollTop = out.scrollHeight; }); ro.observe(svg);
@@ -224,7 +216,6 @@ else for (const l of ["Vw", "Vw >Icons, >Applications, 'MyIcon'/Media/image/png"
 if (!back) { hist = []; at = 0; }
 cmd.value = store.get(KEY + '-draft') || ''; $('form').addEventListener('submit', () => store.set(KEY + '-draft', ''));
 if (matchMedia('(hover:hover)').matches) cmd.focus({ preventScroll: true });
-document.fonts?.ready.then(draw);
 })();
 </script>
 </body>
