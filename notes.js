@@ -381,8 +381,9 @@ const SAMPLE = [
 Try these first:
 
 - [ ] Click a circle in the graph to open that note
-- [ ] Click a context such as Model, above the graph, to see only the notes in it. Click a second one to see the notes in both
+- [ ] Click a context such as Model in Contexts to see only the notes in it. Click a second one to see the notes in both
 - [ ] Press **Edit** and type \`[[\` to link a note
+- [ ] Drag the Ties tab onto another panel, or to the edge of one
 - [ ] Rename a note, then check that the links to it still work
 
 ## Writing ties

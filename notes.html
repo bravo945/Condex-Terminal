@@ -8,13 +8,30 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="condex.css">
 <style>
-body{grid-template:auto minmax(0,1fr)/minmax(0,1.2fr) minmax(0,1fr)}
+body{grid-template:auto minmax(0,1fr)/auto minmax(0,1fr)}
+#ribbon{display:flex;flex-direction:column;border-right:var(--border);overflow-y:auto;scrollbar-width:none}#ribbon button{border:0;flex:none;padding:0}#ribbon button:last-child{margin-top:auto}
+#ribbon [aria-pressed=true]:not(:hover){background:var(--gold-faint);color:var(--gold);box-shadow:inset 3px 0 var(--gold)}
+#work{display:flex;min-height:0}#work>*{flex:1}
+.panelsplit{display:flex;min-height:0}.panelsplit.across-col{flex-direction:column}
+.panel{display:flex;flex-direction:column;min-height:0;overflow:hidden}.panelbody{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}.panelbody>*{flex:1;min-height:0}
+.panelline{flex:0 0 1px;background:var(--gold-dim);position:relative;z-index:3;touch-action:none;cursor:col-resize}.panelline::after{content:"";position:absolute;inset:0 -5px}.across-col>.panelline{cursor:row-resize}.across-col>.panelline::after{inset:-5px 0}
+.panelline:hover,.panelline.on,.panelline:focus-visible{background:var(--gold);box-shadow:0 0 0 1px var(--gold);outline:0}
+.paneltabs{display:flex;flex:none;background:var(--surface-1);border-bottom:var(--border);overflow-x:auto;scrollbar-width:none}
+.paneltab{display:flex;flex:none;border-right:var(--border)}.paneltab button{border:0;min-height:32px;min-width:0;font-size:13px;color:var(--text-muted);box-shadow:none!important}.paneltab [role=tab]{padding:0 2px 0 12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.paneltab .shut{padding:0 6px}.paneltab .shut svg{width:14px;height:14px;vertical-align:-2px}
+.paneltab [role=tab]:active{background:none;color:var(--gold)}
+.paneltab.front{background:var(--canvas);box-shadow:inset 0 2px var(--gold)}.paneltab.front [role=tab]{color:var(--gold)}
+@media(hover:hover){.paneltab button:not(:disabled):hover{background:none;color:var(--gold)}.paneltab .shut:not(:disabled):hover{background:var(--gold);color:var(--on-gold)}}
+@media(pointer:coarse){.paneltab button{min-height:44px}.paneltab .shut{padding:0 14px}.panelline::after{inset:0 -12px}.across-col>.panelline::after{inset:-12px 0}}
+.dropshade{position:fixed;z-index:30;background:var(--gold-faint);border:2px solid var(--gold);pointer-events:none}.dragtag{position:fixed;left:0;top:0;z-index:31;background:var(--gold);color:var(--on-gold);padding:4px 12px;font-size:13px;pointer-events:none}
+.dragging,.dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.nopanels,.none{color:var(--text-muted);padding:16px 20px}
+.panelnav{display:none}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;display:inline-block;vertical-align:-5px}
 button.bare{border:0;padding:0 6px}
 input,select,textarea{min-height:44px;font-size:16px}
 #path{flex:1;font:14px/1.4 var(--font-mono);color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#map{position:relative;border-right:var(--border);display:flex;flex-direction:column;min-height:0}
-#lens{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;flex:none;scrollbar-width:thin;border-bottom:var(--border)}
+#map{position:relative;display:flex;flex-direction:column;min-height:0}
+#lens{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:10px 12px;overflow-y:auto;scrollbar-width:thin}
 #lens button{flex:none}
 .chip{display:flex;flex:none}.chip button:first-child{border-right:0;padding:0;display:grid;place-items:center}.chip button:last-child{border-left:0;padding-left:2px}
 .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--c);background:var(--c);display:inline-block;flex:none}.off .dot{background:none}
@@ -26,16 +43,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 #ground{flex:none;display:flex;align-items:center;gap:7px;min-height:48px;border:0;border-top:2px solid var(--gold-dim);background:var(--surface-2);font-weight:700;font-size:15px;text-align:left;padding:0 16px}
 #ground i{width:10px;height:10px;border:2px solid currentColor;border-radius:50%;flex:none}#ground span{margin-right:auto}
 #ground small{font-weight:400;color:inherit}
-#con{flex:none;border-top:var(--border);background:var(--surface-1);font:14px/1.55 var(--font-mono)}
-#con output{display:block;max-height:180px;overflow:auto;padding:8px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
-#con form{display:flex;align-items:center;padding:0 16px;gap:8px}#con label{margin:0;font-size:inherit}#con input{flex:1;background:none;border:0;padding:0;outline:0;font-family:inherit}#con form:focus-within{box-shadow:inset 0 2px var(--gold)}
+#con{display:flex;flex-direction:column;background:var(--surface-1);font:14px/1.55 var(--font-mono)}
+#con output{display:block;flex:1;min-height:0;overflow:auto;padding:8px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+#con form{flex:none;border-top:var(--border);display:flex;align-items:center;padding:0 16px;gap:8px}#con label{margin:0;font-size:inherit}#con input{flex:1;background:none;border:0;padding:0;outline:0;font-family:inherit}#con form:focus-within{box-shadow:inset 0 2px var(--gold)}
 #pane{display:flex;flex-direction:column;min-height:0;position:relative}
 #note{display:flex;flex-direction:column;min-height:0;flex:1}
 #bar{display:flex;gap:8px;align-items:center;padding:10px 20px 0}
 #title{flex:1;font-weight:700;font-size:23px;line-height:1.2;color:var(--gold);background:none;border-color:transparent;padding:0;height:44px}#title:hover{border-bottom-color:var(--gold-dim)}#title:focus{border-bottom-color:var(--gold);outline:0}
-#scroll,#list{flex:1;overflow-y:auto;padding:4px 20px 28px;overscroll-behavior:contain}#list{padding-top:14px}
-#scroll>*,#list>*{max-width:44rem}
-#text{display:block;resize:none;border:0;outline:0;background:none;padding:12px 0;font:15px/1.65 var(--font-mono);min-height:45vh;overflow:hidden}
+#scroll,#list,#about{flex:1;overflow-y:auto;padding:4px 20px 28px;overscroll-behavior:contain}#list{padding-top:14px}
+:is(#scroll,#list,#about)>*{max-width:44rem}
+#text{display:block;resize:none;border:0;outline:0;background:none;padding:12px 0;font:15px/1.65 var(--font-mono);min-height:12em;overflow:hidden}
 #read{overflow-wrap:anywhere;padding:8px 0 16px;min-height:120px;line-height:1.65}
 #read :is(h1,h2,h3,h4,h5,h6){font-size:18px;margin:1.3em 0 .4em;white-space:normal}#read h1{font-size:22px}#read :is(h3,h4,h5,h6){font-size:16px}
 #read p{margin:.7em 0;white-space:pre-line}#read :is(ul,ol){margin:.6em 0}#read li.task{list-style:none;margin-left:-1.4em;display:grid;grid-template-columns:28px minmax(0,1fr)}#read .task input{width:18px;height:18px;min-height:0;margin:4px 0 0}
@@ -46,7 +63,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 .embed{display:block;border:var(--border);padding:4px 14px;margin:.6em 0;background:var(--surface-1)}
 .scroll{overflow-x:auto}
 #about h2,#list h2{font-size:16px;margin:22px 0 6px}#list h2:first-child{font-size:22px;margin-top:0}
-#about{border-top:var(--border)}
+#about>.row:first-child h2{margin-top:10px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.row input{flex:1 1 120px;width:auto}
 button.link{display:flex;align-items:center;width:100%;gap:8px;text-align:left;border:0;padding:0 8px;margin-inline:-8px;min-height:40px;font-size:15px;color:var(--text);line-height:1.5}
 .link b{font-weight:400;overflow-wrap:anywhere;flex:0 1 auto}.link.head b{font-weight:700}.link small{color:var(--text-muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 100 auto}#hits .link b{flex:none;max-width:65%}
@@ -62,12 +79,11 @@ dialog h2{font-size:19px;margin:0 0 12px}dialog label{margin:10px 0 4px}dialog .
 dialog p{margin:8px 0}
 #chain{font:14px/1.5 var(--font-mono);color:var(--green);margin:10px 0 0;overflow-wrap:anywhere}#next{display:flex;gap:4px;overflow-x:auto;padding:6px 0}#next button{flex:none;font-family:var(--font-mono)}
 #toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:var(--surface-2);color:var(--text);border:1px solid var(--gold);padding:10px 16px;font-size:14px;z-index:20;max-width:calc(100vw - 32px)}
-#tabs{display:none}
 @media(max-width:1100px){.wide{display:none}}
 @media(max-width:760px){
- body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#map,#pane{grid-area:2/1}#map{border:0}body:not(.note) #pane,body.note #map{display:none}
- #tabs{grid-area:3/1;display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--gold-dim)}#tabs button{border:0;min-height:50px}
- header.bar{padding:6px 10px;gap:4px}h1{display:none}header button{padding:0 9px}#path{font-size:13px;padding-left:4px}#bar,#scroll,#list{padding-inline:16px}#lens{padding-inline:12px}#toast{bottom:110px}#hint,#fwd{display:none}
+ body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#ribbon{display:none}#work{flex-direction:column}#work>.panelstrip{flex:none;border-bottom:var(--border)}.panelstrip #lens{flex-wrap:nowrap;overflow:auto hidden}
+ .panelnav:not([hidden]){display:flex;overflow-x:auto;border-top:2px solid var(--gold-dim)}.panelnav button{flex:1 0 auto;border:0;min-height:50px}
+ header.bar{padding:6px 10px;gap:4px}h1{display:none}header button{padding:0 9px}#path{font-size:13px;padding-left:4px}#bar,#scroll,#list,#about{padding-inline:16px}#toast{bottom:110px}#hint,#fwd{display:none}
 }
 </style>
 </head>
@@ -76,6 +92,9 @@ dialog p{margin:8px 0}
 <symbol id="s-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="s-fwd" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
 <symbol id="s-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></symbol><symbol id="s-new" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="s-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a6 6 0 010 12h-3"/></symbol><symbol id="s-more" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></symbol>
+<symbol id="s-contexts" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></symbol><symbol id="s-graph" viewBox="0 0 24 24"><circle cx="6" cy="7" r="3"/><circle cx="18" cy="9" r="3"/><circle cx="10" cy="19" r="3"/><path d="M9 7.500l6 1M7 10l2 6M16 11.500l-4 5"/></symbol>
+<symbol id="s-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></symbol><symbol id="s-note" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM8 11h8M8 15h8"/></symbol>
+<symbol id="s-ties" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="12" r="3"/><path d="M8 12h8"/></symbol><symbol id="s-console" viewBox="0 0 24 24"><path d="M4 7l5 5-5 5M12 18h8"/></symbol><symbol id="s-panels" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM10 4v16M10 12h11"/></symbol>
 <symbol id="s-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
 </defs></svg>
 <header class="bar">
@@ -88,28 +107,32 @@ dialog p{margin:8px 0}
 <button id="new" type="button" class="main" aria-label="New note"><svg class="i"><use href="#s-new"/></svg> <span class="wide">New note</span></button>
 <button id="more" type="button" aria-label="Menu"><svg class="i"><use href="#s-more"/></svg></button>
 </header>
-<section id="map" aria-label="Explorer">
+<nav id="ribbon" aria-label="Panels"></nav>
+<main id="work"></main>
 <div id="lens" aria-label="Contexts"></div>
+<section id="map">
 <div id="stage"><canvas id="cv" aria-label="Graph of the notes. Search lists the same notes as text."></canvas>
-<div id="tools"><button id="near" type="button" aria-pressed="false">Nearby</button><select id="depth" aria-label="How many ties away" hidden><option value="1">1 tie away</option><option value="2">2 ties away</option><option value="3">3 ties away</option></select><button id="tie" type="button" aria-pressed="false">Tie</button><button id="fit" type="button">Fit</button><button id="conb" type="button" aria-expanded="false">Console</button></div>
+<div id="tools"><button id="near" type="button" aria-pressed="false">Nearby</button><select id="depth" aria-label="How many ties away" hidden><option value="1">1 tie away</option><option value="2">2 ties away</option><option value="3">3 ties away</option></select><button id="tie" type="button" aria-pressed="false">Tie</button><button id="fit" type="button">Fit</button></div>
 <p id="hint"></p></div>
 <button id="ground" type="button"></button>
-<div id="con" hidden><output id="cout" aria-live="polite"></output><form id="cform"><label for="cin" class="ctx">$</label><input id="cin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Vw, Vt 'Peers', Help"></form></div>
 </section>
+<div id="con"><output id="cout" aria-live="polite"></output><form id="cform"><label for="cin" class="ctx">$</label><input id="cin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Vw, Vt 'Peers', Help"></form></div>
 <section id="pane">
 <div id="note" hidden>
 <div id="bar"><input id="title" aria-label="Title" autocomplete="off"><button id="mode" type="button" title="Ctrl+E">Edit</button><button id="shut" type="button" aria-label="Close note" title="Close the note and see its context"><svg class="i"><use href="#s-x"/></svg></button></div>
-<div id="scroll"><div id="warn"></div><textarea id="text" aria-label="Markdown" spellcheck="true" hidden></textarea><article id="read"></article><section id="about"></section></div>
+<div id="scroll"><div id="warn"></div><textarea id="text" aria-label="Markdown" spellcheck="true" hidden></textarea><article id="read"></article></div>
 <div id="pop" role="listbox" hidden></div>
 </div>
-<div id="list"></div>
+<p id="nonote" class="none">No note is open. Pick one in the graph or the list, or make a new one.</p>
 </section>
-<nav id="tabs"><button id="tmap" type="button" aria-pressed="true">Explorer</button><button id="tnote" type="button" aria-pressed="false">Note</button></nav>
+<div id="list"></div>
+<div id="about"></div>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden></div>
 <input id="files" type="file" accept=".md,.markdown,.txt,.json" multiple hidden><input id="folder" type="file" webkitdirectory multiple hidden>
 <script src="condex.js"></script>
 <script src="notes.js"></script>
+<script src="panels.js"></script>
 <script>
 (async () => {
 const $ = i => document.getElementById(i), esc = Notebook.esc, KEY = 'condex-notes-1', wideHover = matchMedia('(hover:hover)'), still = matchMedia('(prefers-reduced-motion:reduce)');
@@ -154,7 +177,7 @@ const atHome = () => nb.c.loc.ctxs.length === 1 && nb.c.loc.ctxs[0] === nb.home,
 const commit = caret => { clearTimeout(typeT); if (!dirty || !shown) return; dirty = false; const id = shown; if (!nb.c.get(id) || nb.c.get(id).gone) return; attempt(() => nb.write(id, $('text').value, caret)); keep(); };
 const grow = () => { const t = $('text'), s = $('scroll'), y = s.scrollTop; t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; s.scrollTop = y; };
 const go = fn => { commit(); fn(); refresh(); };
-function openNote(id, edit) { go(() => { nb.open(id); if (edit !== undefined) editing = edit; }); document.body.classList.add('note'); tabs(); if (editing && edit) { $('text').focus({ preventScroll: true }); } }
+function openNote(id, edit) { go(() => { nb.open(id); if (edit !== undefined) editing = edit; }); ws.narrow() || edit || !(ws.on('note') || ws.on('ties')) ? ws.show('note') : ws.front('note'); if (editing && edit) { $('text').focus({ preventScroll: true }); } }
 const through = ctxs => { refit = true; go(() => nb.c.go({ peer: null, ctxs })); }; // to the context itself, not the note seen through it
 function linkHtml(from) {
   const L = nb.look();
@@ -171,7 +194,8 @@ function drawRead() {
   $('read').innerHTML = Notebook.render(nb.text(id), { link, embed, tasks: true }) || '<p class="dim">Nothing written yet.</p>';
 }
 function drawAbout() {
-  const id = here(), x = nb.c.get(id), names = nb.c.names(id), ties = nb.tiesOf(id), props = nb.propsOf(id), files = (x.props.Media || []).filter(f => f !== nb.media(id));
+  const id = here(); if (!id) { $('about').innerHTML = '<p class="dim" style="margin-top:12px">Open a note to see its ties, names and properties.</p>'; return; }
+  const x = nb.c.get(id), names = nb.c.names(id), ties = nb.tiesOf(id), props = nb.propsOf(id), files = (x.props.Media || []).filter(f => f !== nb.media(id));
   $('warn').innerHTML = (nb.refused.get(id) || []).map(r => `<p${r.soft ? ' class="soft"' : ''}><b>${esc(r.words)}</b>: ${esc(r.why)}</p>`).join('');
   const how = e => e.here && e.there ? 'written in both' : e.here ? 'written here' : e.there ? 'written there' : 'by hand';
   const tie = (c, e) => { const own = e.other === c; return `<div class="tie" style="--c:${color(c)}"><span class="arr" aria-hidden="true">${own ? '' : e.arrow ? e.out ? '→' : '←' : '—'}</span>${own || nb.c.get(e.other).k !== 'P' ? `<button type="button" class="link" data-ctx="${e.other}"><b>${own ? 'This note is in it' : '>' + esc(nb.label(e.other))}</b><small>${how(e)}</small></button>` : noteRow(e.other, how(e))}${e.t.hand || !e.t.via ? `<button type="button" class="bare" data-untie="${e.t.id}" aria-label="Untie">${X}</button>` : ''}</div>`; };
@@ -182,9 +206,9 @@ function drawAbout() {
     + `<p class="dim" style="font-size:14px">${id}, made ${new Date(x.created).toLocaleString()}, changed ${new Date(x.modified).toLocaleString()}</p><div class="row"><button type="button" id="copymd">Copy markdown</button><button type="button" id="abs">Absolve</button></div>`;
 }
 function drawNote() {
-  const id = here(); $('note').hidden = !id; $('list').hidden = !!id; closePop();
-  if (!id) { shown = null; return drawList(); }
-  const fresh = shown !== id; shown = id;
+  const id = here(), fresh = shown !== id; $('note').hidden = !id; $('nonote').hidden = !!id; closePop(); drawList(); shown = id;
+  if (fresh) id ? ws.turn('list', 'note') : ws.turn('note', 'list'); // where the two are stacked, show the one that applies
+  if (!id) return drawAbout();
   if (document.activeElement !== $('title') || fresh) $('title').value = nb.c.names(id)[0] || ''; $('title').placeholder = id;
   $('text').hidden = !editing; $('read').hidden = editing; $('mode').textContent = editing ? 'Read' : 'Edit';
   if (editing) { if (!dirty && $('text').value !== nb.text(id)) $('text').value = nb.text(id); grow(); } else drawRead();
@@ -194,7 +218,7 @@ function drawList() { // no note is open: what this place holds
   const cs = nb.c.loc.ctxs, home = cs.length === 1 && cs[0] === nb.home, one = cs.length === 1 && !home ? nb.c.get(cs[0]) : null, ids = (looseView() ? nb.loose() : nb.here()).sort((a, b) => nb.c.get(b).modified.localeCompare(nb.c.get(a).modified));
   let h = `<h2>${cs.map(c => home ? (whole ? 'All notes' : 'Notes without a context') : `${dot(c)} ${esc(nb.label(c))}`).join(' and ')}</h2><p class="dim" style="margin:0 0 8px">${plural(ids.length, 'note')}${cs.length > 1 ? ' in all of these contexts' : ''}</p>`;
   h += ids.slice(0, 300).map(id => noteRow(id, new Date(nb.c.get(id).modified).toLocaleDateString())).join('') + (ids.length > 300 ? `<p class="dim">and ${ids.length - 300} more. Search to find them.</p>` : '');
-  if (home && !whole) h += `<p class="dim">${ids.length ? 'Notes in a context are under its name above the graph.' : nb.peers().length ? 'Every note is in a context. Pick one above the graph.' : 'New notes start here.'}</p>`;
+  if (home && !whole) h += `<p class="dim">${ids.length ? 'To see the notes in a context, pick it in Contexts.' : nb.peers().length ? 'Every note is in a context. Pick one in Contexts.' : 'New notes start here.'}</p>`;
   if (one) {
     h += `<h2>Rules</h2>` + Object.entries(Notebook.RULES).map(([r, t]) => `<label class="rule"><input type="checkbox" data-rule="${r}"${one.sch.includes(r) ? ' checked' : ''}><span>${r}<small>${t}</small></span></label>`).join('');
     if (!one.fixed && !one.enumOf) h += `<h2>Name</h2><form class="row" id="cname"><input id="cnamein" value="${esc(one.name)}" aria-label="Context name"><button>Rename</button></form><p class="dim">Contexts have only one name, so renaming one rewrites it in your notes.</p><button type="button" id="absctx">Absolve this context</button>`;
@@ -233,7 +257,7 @@ $('text').oninput = () => { dirty = true; grow(); offer(); clearTimeout(typeT); 
 $('text').onblur = () => { setTimeout(() => { if (document.activeElement !== $('text')) closePop(); }, 200); if (dirty) { commit(); softRefresh(); } else if (shown && nb.text(shown) === $('text').value) { attempt(() => nb.write(shown, $('text').value)); } };
 addEventListener('visibilitychange', () => { if (document.hidden) { commit(); store(); } });
 addEventListener('pagehide', () => { commit(); store(); });
-function softRefresh() { if (here() !== shown) return refresh(); drawAbout(); drawTop(); regraph(); keep(); }
+function softRefresh() { if (here() !== shown) return refresh(); drawAbout(); drawList(); drawTop(); regraph(); keep(); }
 
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast('Copied.'); } catch { toast('The browser blocked copying.'); } }
 function makeNote(name) { const ctxs = nb.c.loc.ctxs; commit(); const id = attempt(() => nb.create(name, '', ctxs.filter(c => c !== nb.home))); if (id) openNote(id, true); }
@@ -317,11 +341,11 @@ function finder() {
     q.oninput = show; q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('#hits button')?.click(); } else if (e.key === 'ArrowDown') { e.preventDefault(); d.querySelector('#hits button')?.focus(); } }; show(); q.focus();
   });
 }
-$('more').onclick = () => { commit(); const top = self === self.top; dialog(`<h2>Your notebook</h2><p>${plural(nb.peers().length, 'note')}, kept in this browser only.</p><div class="row"><button type="button" id="mfile">Import markdown files</button><button type="button" id="mdir">Import a folder or vault</button><button type="button" id="mcopy">Copy a backup</button>${top ? '<button type="button" id="mdown">Download a backup</button>' : ''}<button type="button" id="mback">Restore a backup</button></div><p class="dim">An imported folder becomes a Contained context, with its subfolders as peers.</p><h2 style="margin-top:20px">Start over</h2><div class="row"><button type="button" id="msample">With the sample notes</button><button type="button" id="mempty">With nothing</button></div><div class="end"><button type="button" data-shut>Close</button></div>`, d => {
+$('more').onclick = () => { commit(); const top = self === self.top; dialog(`<h2>Your notebook</h2><p>${plural(nb.peers().length, 'note')}, kept in this browser only.</p><div class="row"><button type="button" id="mfile">Import markdown files</button><button type="button" id="mdir">Import a folder or vault</button><button type="button" id="mcopy">Copy a backup</button>${top ? '<button type="button" id="mdown">Download a backup</button>' : ''}<button type="button" id="mback">Restore a backup</button><button type="button" id="mpanels">Panels</button></div><p class="dim">An imported folder becomes a Contained context, with its subfolders as peers.</p><h2 style="margin-top:20px">Start over</h2><div class="row"><button type="button" id="msample">With the sample notes</button><button type="button" id="mempty">With nothing</button></div><div class="end"><button type="button" data-shut>Close</button></div>`, d => {
   const on = (i, fn) => { const b = d.querySelector('#' + i); if (b) b.onclick = () => { d.close(); fn(); }; };
   on('mfile', () => $('files').click()); on('mdir', () => $('folder').click()); on('mcopy', () => copy(JSON.stringify(nb.backup())));
   on('mdown', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(nb.backup())], { type: 'application/json' })); a.download = `condex-notes-${new Date().toLocaleDateString('sv')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
-  on('mback', () => dialog('<h2>Restore a backup</h2><form><label for="paste">Paste the backup, or choose its file</label><textarea id="paste" rows="5" style="font-family:var(--font-mono)"></textarea><p>It replaces the notes you have now.</p><div class="end"><button type="button" data-shut>Cancel</button><button type="button" id="bfile">Choose a file</button><button class="main">Restore</button></div></form>', d => { d.querySelector('#bfile').onclick = () => { d.close(); $('files').click(); }; d.querySelector('form').onsubmit = e => { e.preventDefault(); if (attempt(() => (useBackup(d.querySelector('textarea').value), true))) d.close(); }; }));
+  on('mpanels', arrange); on('mback', () => dialog('<h2>Restore a backup</h2><form><label for="paste">Paste the backup, or choose its file</label><textarea id="paste" rows="5" style="font-family:var(--font-mono)"></textarea><p>It replaces the notes you have now.</p><div class="end"><button type="button" data-shut>Cancel</button><button type="button" id="bfile">Choose a file</button><button class="main">Restore</button></div></form>', d => { d.querySelector('#bfile').onclick = () => { d.close(); $('files').click(); }; d.querySelector('form').onsubmit = e => { e.preventDefault(); if (attempt(() => (useBackup(d.querySelector('textarea').value), true))) d.close(); }; }));
   const over = (make, t) => confirmBox('Start over?', `All ${plural(nb.peers().length, 'note')} here will be replaced, and this can’t be undone. ${t}`, 'Start over', () => { swap(make()); });
   on('msample', () => over(Notebook.sample, 'You will get the sample notes back.')); on('mempty', () => over(() => new Notebook(), 'You will get an empty notebook.'));
 }); };
@@ -335,21 +359,37 @@ async function bring(list) {
 }
 for (const i of ['files', 'folder']) $(i).onchange = e => { const l = [...e.target.files]; e.target.value = ''; bring(l); };
 document.ondragover = e => e.preventDefault(); document.ondrop = e => { if (e.dataTransfer.files.length) { e.preventDefault(); bring(e.dataTransfer.files); } };
-const tabs = () => { const n = document.body.classList.contains('note'); $('tmap').setAttribute('aria-pressed', !n); $('tnote').setAttribute('aria-pressed', n); $('tnote').textContent = here() ? 'Note' : 'List'; };
-$('tmap').onclick = () => { commit(); document.body.classList.remove('note'); refresh(); }; $('tnote').onclick = () => { document.body.classList.add('note'); refresh(); };
+
+// ---------- panels ----------
+const PANELS = { contexts: ['Contexts', 'lens'], graph: ['Graph', 'map'], list: ['List', 'list'], note: ['Note', 'pane'], ties: ['Ties', 'about'], console: ['Console', 'con'] }, IDS = Object.keys(PANELS);
+const leaf = (...tabs) => ({ tabs, at: tabs[0] });
+const firstLayout = () => new Panels.Layout({ dir: 'row', sizes: [1.2, 1], kids: [{ dir: 'col', sizes: [.24, 1, .4], kids: [leaf('contexts'), leaf('graph'), leaf('console')] }, { dir: 'col', sizes: [1.7, 1], kids: [leaf('note', 'list'), leaf('ties')] }] }, ['console']);
+const ws = Panels.dock($('work'), Object.fromEntries(IDS.map(id => [id, { name: PANELS[id][0], el: $(PANELS[id][1]) }])), Panels.Layout.load(pref.get('layout', null), firstLayout(), IDS), {
+  narrow: '(max-width:760px)', strip: 'contexts', strips: ['graph', 'list'], onsave: l => pref.set('layout', l),
+  onlayout() { closePop(); for (const b of $('ribbon').querySelectorAll('[data-p]')) b.setAttribute('aria-pressed', ws.shown(b.dataset.p)); if (stale) regraph(); else wake(); },
+});
+$('ribbon').innerHTML = IDS.map(id => `<button type="button" data-p="${id}" aria-label="${PANELS[id][0]} panel" title="Show or hide ${PANELS[id][0]}"><svg class="i"><use href="#s-${id}"/></svg></button>`).join('') + '<button type="button" id="arrange" aria-label="Arrange panels" title="Arrange panels"><svg class="i"><use href="#s-panels"/></svg></button>';
+$('ribbon').onclick = e => { const b = e.target.closest('button'); if (!b) return; commit(); if (b.id === 'arrange') return arrange(); ws.toggle(b.dataset.p); if (b.dataset.p === 'console' && ws.shown('console')) $('cin').focus(); };
+function arrange() { // everything dragging does, without dragging
+  const small = ws.narrow(), sides = [['left', 'the left side'], ['right', 'the right side'], ['top', 'the top'], ['bottom', 'the bottom']];
+  dialog(`<h2>Panels</h2>${IDS.map(id => `<div class="row" style="padding:4px 0"><label class="rule" style="flex:1 1 130px"><input type="checkbox" data-on="${id}"${ws.on(id) ? ' checked' : ''}><span>${PANELS[id][0]}</span></label>${small ? '' : `<select data-move="${id}" aria-label="Move ${PANELS[id][0]}" style="flex:1 1 200px;width:auto"><option value="">Move to…</option>${sides.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}${IDS.filter(o => o !== id).map(o => `<option value="=${o}">a tab with ${PANELS[o][0]}</option>`).join('')}</select>`}</div>`).join('')}<p class="dim">${small ? 'On a wider screen you can also move and resize panels.' : 'You can also drag a panel by its tab, and drag the lines between panels.'}</p><div class="end"><button type="button" id="areset">Reset the layout</button><button type="button" class="main" data-shut>Done</button></div>`, d => {
+    d.onchange = e => { const { on, move } = e.target.dataset, v = e.target.value; if (on) e.target.checked ? ws.show(on) : ws.hide(on); else if (move && v) { v[0] === '=' ? ws.stack(move, v.slice(1)) : ws.move(move, v); arrange(); } };
+    d.querySelector('#areset').onclick = () => { ws.reset(firstLayout()); arrange(); };
+  });
+}
 
 // ---------- console ----------
 const hist = []; let hat = 0;
-$('conb').onclick = () => { const c = $('con'); c.hidden = !c.hidden; $('conb').setAttribute('aria-expanded', !c.hidden); $('conb').setAttribute('aria-pressed', !c.hidden); if (!c.hidden) $('cin').focus(); };
 $('cform').onsubmit = e => { e.preventDefault(); const i = $('cin'), v = i.value, o = $('cout'); if (!v.trim()) return; i.value = ''; hist.push(v); hat = hist.length; commit();
   const say = segs => { const p = document.createElement('div'); for (const [t, k] of segs) { const s = document.createElement('span'); s.textContent = t; if (k) s.className = k; p.append(s); } o.append(p); };
   say([['$ ' + v, 'dim']]); const r = nb.run(v); if (r.clear) o.textContent = ''; r.lines.forEach(say); while (o.childElementCount > 400) o.firstChild.remove(); refresh(); o.scrollTop = o.scrollHeight; };
 $('cin').onkeydown = e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); hat = Math.max(0, Math.min(hist.length, hat + (e.key === 'ArrowUp' ? -1 : 1))); e.target.value = hist[hat] || ''; } };
 
 // ---------- the graph ----------
-const cv = $('cv'), g2 = cv.getContext('2d'); let W = 0, H = 0, view = { x: 0, y: 0, k: 1 }, nodes = new Map(), lines = [], groups = [], heat = 0, refit = true, hover = null, near = false, depth = 1, tying = false, drag = null, raf = 0, treeOf = null;
+const cv = $('cv'), g2 = cv.getContext('2d'); let W = 0, H = 0, view = { x: 0, y: 0, k: 1 }, nodes = new Map(), lines = [], groups = [], heat = 0, refit = true, stale = false, hover = null, near = false, depth = 1, tying = false, drag = null, raf = 0, treeOf = null;
 const seeded = s => { let h = 7; for (const c of s) h = h * 31 + c.charCodeAt(0) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 function regraph() {
+  if (!ws.shown('graph')) { stale = true; return; } stale = false; // drawn when it's back in view
   const me = here(), loose = looseView() && !(near && me) ? nb.loose() : null, g = nb.graph(near && me ? me : null, depth, loose && me && !loose.includes(me) ? [...loose, me] : loose), cs = nb.c.loc.ctxs, had = nodes, deg = {}; nodes = new Map();
   const vis = t => !hiddenTies.has(t.ctx), focus = t => g.home || (near && me) || cs.includes(t.ctx);
   const ls = g.lines.filter(vis); for (const t of ls) { deg[t.a] = (deg[t.a] || 0) + 1; deg[t.b] = (deg[t.b] || 0) + 1; }
@@ -375,7 +415,7 @@ function step(h) {
   for (const n of ns) { n.vx -= n.x * .004 * h; if (treeOf && n.deep !== undefined) n.vy += ((n.deep - 1) * 125 - n.y) * .2 * h; else n.vy -= n.y * .006 * h; n.vx *= .8; n.vy *= treeOf ? .6 : .8; if (drag && drag.node === n) { n.vx = n.vy = 0; continue; } n.x += n.vx; n.y += n.vy; }
 }
 function fit() { if (!nodes.size || !W || !H) return; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const n of nodes.values()) { a = Math.min(a, n.x); b = Math.min(b, n.y); c = Math.max(c, n.x); d = Math.max(d, n.y); } const k = Math.min(1.5, Math.max(.12, Math.min((W - 130) / Math.max(1, c - a), (H - 170) / Math.max(1, d - b)))); view = { k, x: W / 2 - (a + c) / 2 * k, y: (H + 30) / 2 - (b + d) / 2 * k }; }
-function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+function wake() { if (!raf && ws.shown('graph')) raf = requestAnimationFrame(frame); }
 function frame() { raf = 0; if (heat > .01) { step(heat); heat *= .97; for (const n of nodes.values()) if (!n.ghost) pos[n.id] = [Math.round(n.x), Math.round(n.y)]; } draw(); if (heat > .01) wake(); }
 function hull(ps) { ps.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const half = l => { const o = []; for (const p of l) { while (o.length > 1 && (o.at(-1)[0] - o.at(-2)[0]) * (p[1] - o.at(-2)[1]) - (o.at(-1)[1] - o.at(-2)[1]) * (p[0] - o.at(-2)[0]) <= 0) o.pop(); o.push(p); } o.pop(); return o; }; return [...half(ps), ...half([...ps].reverse())]; }
 function draw() {
@@ -428,9 +468,9 @@ $('tie').onclick = e => { tying = !tying; e.currentTarget.setAttribute('aria-pre
 const ro = new ResizeObserver(() => { const w = cv.clientWidth, h = cv.clientHeight, first = !W; if (!w || !h) return; const dpr = devicePixelRatio || 1; view.x += first ? 0 : (w - W) / 2; view.y += first ? 0 : (h - H) / 2; W = w; H = h; cv.width = w * dpr; cv.height = h * dpr; if (first) fit(); draw(); }); ro.observe(cv);
 const ro2 = new ResizeObserver(() => { if (!$('text').hidden) grow(); }); ro2.observe($('scroll'));
 
-function refresh() { if (near && !here()) { near = false; $('near').setAttribute('aria-pressed', false); $('depth').hidden = true; } drawTop(); drawNote(); regraph(); tabs(); keep(); }
+function refresh() { if (near && !here()) { near = false; $('near').setAttribute('aria-pressed', false); $('depth').hidden = true; } drawTop(); drawNote(); regraph(); keep(); }
 document.addEventListener('keydown', e => { const m = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(); if (m && (k === 'k' || k === 'o') && !e.shiftKey) { e.preventDefault(); finder(); } else if (m && k === 'e' && here()) { e.preventDefault(); $('mode').click(); } else if (e.altKey && !m && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.matches('input,textarea')) { e.preventDefault(); $(e.key === 'ArrowLeft' ? 'back' : 'fwd').click(); } });
-refresh(); if (lost) toast('Your saved notes couldn’t be read, so this is the sample. The old data is kept in this browser.', 9000);
+ws.draw(); refresh(); if (lost) toast('Your saved notes couldn’t be read, so this is the sample. The old data is kept in this browser.', 9000);
 const retheme = () => { inks.clear(); regraph(); };
 matchMedia('(prefers-color-scheme:light)').addEventListener('change', retheme); const mo = new MutationObserver(retheme); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 self.condexNotes = () => ({ nb, nodes, view }); // for the tests and the curious
