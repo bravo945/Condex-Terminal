@@ -434,7 +434,7 @@ A name is not an identity. Rename this note and every link to it holds, because 
 ['Properties', `Data that belongs to one peer and needs no tie. A property is defined once, with a type, and then any peer can carry it. #Model`],
 ['ABSURDOS', `The undefined fullness that everything is defined out of. It is not a null.
 
-Deleting a note absolves it back into ABSURDOS. It keeps its ID and can be brought back, with its ties, from the ground beneath the graph. #Model`],
+Deleting a note absolves it back into ABSURDOS. It keeps its ID and can be brought back, with its ties, from the ABSURDOS panel. #Model`],
 ['Memex', `Vannevar Bush described the memex in 1945, in "As We May Think": a desk that stores a person's books and records, and lets them join any two items into a trail.
 
 [[>Inspires, Hypertext]] #History`],
