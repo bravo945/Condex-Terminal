@@ -336,7 +336,8 @@ function render(src, opts = {}) {
     return s;
   };
   const ITEM = /^(\s*)([-*+]|\d{1,9}[.)])(?:\s+|$)(.*)$/, HR = /^ {0,3}([-*_])(\s*\1){2,}\s*$/, FENCE = /^ {0,3}(```+|~~~+)\s*([\w+-]*)/;
-  const cells = s => s.trim().replace(/^\||\|$/g, '').replace(/\\\|/g, '\u0003').split('|').map(c => c.replace(/\u0003/g, '|').trim());
+  const cells = s => s.trim().replace(/^\||\|$/g, '').replace(/\[\[[^\[\]\n]+\]\]/g, l => l.replace(/\|/g, '\u0003')).replace(/\\?\u0003|\\\|/g, '\u0003').split('|').map(c => c.replace(/\u0003/g, '|').trim());
+  const isTable = (ls, i) => ls[i][0].includes('|') && i + 1 < ls.length && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(ls[i + 1][0]) && ls[i + 1][0].includes('-') && cells(ls[i][0]).length === cells(ls[i + 1][0]).length;
   const blocks = (ls, tight) => { // ls: [text, line number]
     let h = '', i = 0;
     while (i < ls.length) {
@@ -346,9 +347,11 @@ function render(src, opts = {}) {
       if ((m = /^ {0,3}(#{1,6})\s+(.*?)\s*#*\s*$/.exec(t))) { h += `<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`; i++; continue; }
       if (HR.test(t)) { h += '<hr>'; i++; continue; }
       if (/^ {0,3}>/.test(t)) { const q = []; while (i < ls.length && ls[i][0].trim() && (/^ {0,3}>/.test(ls[i][0]) || !ITEM.test(ls[i][0]))) { q.push([ls[i][0].replace(/^ {0,3}> ?/, ''), ls[i][1]]); i++; } h += `<blockquote>${blocks(q)}</blockquote>`; continue; }
-      if (t.includes('|') && i + 1 < ls.length && /^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(ls[i + 1][0]) && ls[i + 1][0].includes('-') && cells(t).length === cells(ls[i + 1][0]).length) {
-        const al = cells(ls[i + 1][0]).map(c => /^:.*:$/.test(c) ? 'center' : /:$/.test(c) ? 'end' : ''), row = (r, tag) => '<tr>' + al.map((a, j) => `<${tag}${a ? ` style="text-align:${a}"` : ''}>${inline(r[j] || '')}</${tag}>`).join('') + '</tr>';
-        h += `<div class="scroll"><table><thead>${row(cells(t), 'th')}</thead><tbody>`; i += 2; while (i < ls.length && ls[i][0].includes('|') && ls[i][0].trim()) h += row(cells(ls[i++][0]), 'td'); h += '</tbody></table></div>'; continue;
+      if (isTable(ls, i)) {
+        const al = cells(ls[i + 1][0]).map(c => /^:.*:$/.test(c) ? 'center' : /:$/.test(c) ? 'end' : ''), rows = [cells(t)]; i += 2; while (i < ls.length && ls[i][0].includes('|') && ls[i][0].trim()) rows.push(cells(ls[i++][0]));
+        // A column of short words stays on one line, and a column of sentences gets room for them. A table wider than its panel scrolls
+        const html = rows.map(r => al.map((_, j) => inline(r[j] || ''))), wide = al.map((_, j) => Math.max(...html.map(r => r[j].replace(/<[^>]*>|&\w+;/g, m => m[0] === '&' ? '.' : '').length))), row = (r, tag) => '<tr>' + al.map((a, j) => `<${tag}${wide[j] > 48 ? ' class="long"' : wide[j] > 18 ? ' class="mid"' : ''}${a ? ` style="text-align:${a}"` : ''}>${r[j]}</${tag}>`).join('') + '</tr>';
+        h += `<div class="scroll"><table><thead>${row(html[0], 'th')}</thead><tbody>${html.slice(1).map(r => row(r, 'td')).join('')}</tbody></table></div>`; continue;
       }
       if ((m = ITEM.exec(t))) {
         const base = m[1].length, ol = /\d/.test(m[2]), items = [];
@@ -362,7 +365,7 @@ function render(src, opts = {}) {
         h += `<${ol ? `ol start="${parseInt(m[2], 10)}"` : 'ul'}>` + items.map(it => { const box = /^\[([ xX])\]\s+/.exec(it.ls[0][0]); if (box) it.ls[0][0] = it.ls[0][0].slice(box[0].length); return `<li${box ? ' class="task"' : ''}>${box ? `<input type="checkbox" data-line="${it.n}"${box[1] === ' ' ? '' : ' checked'}${opts.tasks ? '' : ' disabled'} aria-label="Done">` : ''}${box ? `<div>${blocks(it.ls, true)}</div>` : blocks(it.ls, true)}</li>`; }).join('') + `</${ol ? 'ol' : 'ul'}>`; continue;
       }
       const p = [t]; i++;
-      while (i < ls.length && ls[i][0].trim() && !FENCE.test(ls[i][0]) && !/^ {0,3}(#{1,6}\s|>)/.test(ls[i][0]) && !HR.test(ls[i][0]) && !ITEM.test(ls[i][0])) p.push(ls[i++][0]);
+      while (i < ls.length && ls[i][0].trim() && !FENCE.test(ls[i][0]) && !/^ {0,3}(#{1,6}\s|>)/.test(ls[i][0]) && !HR.test(ls[i][0]) && !ITEM.test(ls[i][0]) && !isTable(ls, i)) p.push(ls[i++][0]);
       const x = inline(p.map(s => s.replace(/^\s+/, '')).join('\n')).replace(/( {2,}|\\)\n/g, '<br>'); h += tight ? x : `<p>${x}</p>`;
     }
     return h;
