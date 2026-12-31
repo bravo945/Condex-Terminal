@@ -77,4 +77,4 @@ for(let i=0;i<1500;i++){const l=R([()=>`Tie ${R(names)} ${R(names)} ${R(cs)}`,()
  let r=x.exec(l);if(r.asking)x.exec(R(['y','n']));assert(x.s.next.P>=seen);seen=x.s.next.P;for(const c of x.all('C'))assert.equal(x.check(c.id,c.sch).length,0,l);for(const p of x.all('P'))assert.equal(x.ends(p.id).filter(t=>t.ctx==='C-2').length,1,l)}
 console.log('ok');
 require('./notes-test.js');
-require('./panels-test.js');
+require('./vault-test.js'); require('./panels-test.js');

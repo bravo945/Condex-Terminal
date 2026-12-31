@@ -133,6 +133,7 @@ dialog p{margin:8px 0}
 <input id="files" type="file" accept=".md,.markdown,.txt,.json" multiple hidden><input id="folder" type="file" webkitdirectory multiple hidden>
 <script src="condex.js"></script>
 <script src="notes.js"></script>
+<script src="vault.js"></script>
 <script src="panels.js"></script>
 <script>
 (async () => {
@@ -157,7 +158,7 @@ let keepT = 0;
 function keep() { clearTimeout(keepT); keepT = setTimeout(store, 150); }
 async function store() {
   clearTimeout(keepT); try { if (lost) { await put('unread', lost); lost = ''; } await put('now', JSON.stringify(nb.save())); await put('pos', JSON.stringify(pos)); other?.postMessage(1); warned = false; }
-  catch { if (!warned) { warned = true; toast('This browser couldn’t save your notes. Copy a backup from the menu before you close the page.', 9000); } }
+  catch { if (!warned) { warned = true; toast('This browser couldn’t save your notes. Save them from the menu before you close the page.', 9000); } }
 }
 
 // ---------- small helpers ----------
@@ -263,6 +264,14 @@ addEventListener('visibilitychange', () => { if (document.hidden) { commit(); st
 addEventListener('pagehide', () => { commit(); store(); });
 function softRefresh() { if (here() !== shown) return refresh(); drawAbout(); drawList(); drawTop(); regraph(); drawAside(); keep(); }
 
+// Saving a file. Inside claude.ai the page has to ask for it; anywhere else a plain link does it
+let saver = null; self.claude?.use?.('downloads').then(x => saver = x, () => {});
+async function save(name, ext, data) {
+  const filename = `${name}-${new Date().toLocaleDateString('sv')}.${ext}`;
+  if (saver) { try { await saver.save({ filename, data }); toast('Saved.'); } catch (e) { if (e.code !== 'declined') toast(e.code === 'rate_limited' ? 'Another save is still open. Try again in a moment.' : 'This view can’t save files. Open the page in a browser on a computer, or copy the .json from the menu.', 7000); } return; }
+  if (self !== self.top) return toast('This view can’t save files yet. Try again in a moment, or copy the .json from the menu.', 7000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data])); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast('Copied.'); } catch { toast('The browser blocked copying.'); } }
 function makeNote(name, own) { const ctxs = nb.c.loc.ctxs; commit(); const id = attempt(() => nb.create(name, '', ctxs.filter(c => c !== nb.home))); if (id) openNote(id, true, own); }
 function newNote() { let n = 'Untitled'; const L = nb.look(); for (let i = 2; L.loose.has(n.toLowerCase()); i++) n = 'Untitled ' + i; makeNote(n); $('title').focus(); $('title').select(); }
@@ -347,21 +356,21 @@ function finder() {
     q.oninput = show; q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('#hits button')?.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: apart(e) })); } else if (e.key === 'ArrowDown') { e.preventDefault(); d.querySelector('#hits button')?.focus(); } }; show(); q.focus();
   });
 }
-$('more').onclick = () => { commit(); const top = self === self.top; dialog(`<h2>Your notebook</h2><p>${plural(nb.peers().length, 'note')}, kept in this browser only.</p><div class="row"><button type="button" id="mfile">Import markdown files</button><button type="button" id="mdir">Import a folder or vault</button><button type="button" id="mcopy">Copy a backup</button>${top ? '<button type="button" id="mdown">Download a backup</button>' : ''}<button type="button" id="mback">Restore a backup</button><button type="button" id="mpanels">Panels</button></div><p class="dim">An imported folder becomes a Contained context, with its subfolders as peers.</p><h2 style="margin-top:20px">Start over</h2><div class="row"><button type="button" id="msample">With the sample notes</button><button type="button" id="mempty">With nothing</button></div><div class="end"><button type="button" data-shut>Close</button></div>`, d => {
+$('more').onclick = () => { commit(); dialog(`<h2>Your notebook</h2><p>${plural(nb.peers().length, 'note')}, kept in this browser only.</p><h2 style="margin-top:20px">Save</h2><div class="row"><button type="button" id="mjson">Save as .json</button><button type="button" id="mvault">Save as markdown vault</button><button type="button" id="mcopy">Copy the .json</button></div><p class="dim">The .json keeps everything, to open here again. The vault is a zip of .md files for Obsidian and other editors: contexts become tags and properties, and context rules and absolved notes are left out.</p><h2 style="margin-top:20px">Open</h2><div class="row"><button type="button" id="mback">Open a saved .json</button><button type="button" id="mfile">Import markdown files</button><button type="button" id="mdir">Import a folder or vault</button></div><p class="dim">An imported folder becomes a Contained context, with its subfolders as peers.</p><h2 style="margin-top:20px">Screen</h2><div class="row"><button type="button" id="mpanels">Panels</button></div><h2 style="margin-top:20px">Start over</h2><div class="row"><button type="button" id="msample">With the sample notes</button><button type="button" id="mempty">With nothing</button></div><div class="end"><button type="button" data-shut>Close</button></div>`, d => {
   const on = (i, fn) => { const b = d.querySelector('#' + i); if (b) b.onclick = () => { d.close(); fn(); }; };
   on('mfile', () => $('files').click()); on('mdir', () => $('folder').click()); on('mcopy', () => copy(JSON.stringify(nb.backup())));
-  on('mdown', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(nb.backup())], { type: 'application/json' })); a.download = `condex-notes-${new Date().toLocaleDateString('sv')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
-  on('mpanels', arrange); on('mback', () => dialog('<h2>Restore a backup</h2><form><label for="paste">Paste the backup, or choose its file</label><textarea id="paste" rows="5" style="font-family:var(--font-mono)"></textarea><p>It replaces the notes you have now.</p><div class="end"><button type="button" data-shut>Cancel</button><button type="button" id="bfile">Choose a file</button><button class="main">Restore</button></div></form>', d => { d.querySelector('#bfile').onclick = () => { d.close(); $('files').click(); }; d.querySelector('form').onsubmit = e => { e.preventDefault(); if (attempt(() => (useBackup(d.querySelector('textarea').value), true))) d.close(); }; }));
+  on('mjson', () => save('condex-notes', 'json', JSON.stringify(nb.backup()))); on('mvault', () => attempt(() => { save('condex-vault', 'zip', new Blob(Vault.zip(Vault.vault(nb)), { type: 'application/zip' })); }));
+  on('mpanels', arrange); on('mback', () => dialog('<h2>Open a saved .json</h2><form><label for="paste">Choose the file, or paste what is in it</label><textarea id="paste" rows="5" style="font-family:var(--font-mono)"></textarea><p>It replaces the notes you have now.</p><div class="end"><button type="button" data-shut>Cancel</button><button type="button" id="bfile">Choose a file</button><button class="main">Open</button></div></form>', d => { d.querySelector('#bfile').onclick = () => { d.close(); $('files').click(); }; d.querySelector('form').onsubmit = e => { e.preventDefault(); if (attempt(() => (useBackup(d.querySelector('textarea').value), true))) d.close(); }; }));
   const over = (make, t) => confirmBox('Start over?', `All ${plural(nb.peers().length, 'note')} here will be replaced, and this can’t be undone. ${t}`, 'Start over', () => { swap(make()); });
   on('msample', () => over(Notebook.sample, 'You will get the sample notes back.')); on('mempty', () => over(() => new Notebook(), 'You will get an empty notebook.'));
 }); };
 function swap(m) { const gone = tabs.filter(t => t !== cur); tabs = [cur]; nb = m; dirty = whole = false; shown = drawn = null; cur.y = 0; pos = {}; nodes = new Map(); for (const t of gone) ws.drop(t.id, cur.id); refit = true; refresh(); }
-function useBackup(t) { let d; try { d = JSON.parse(t); } catch { nb.fail('That isn’t a Condex notes backup.'); } swap(Notebook.check(d)); toast('Restored.'); }
+function useBackup(t) { let d; try { d = JSON.parse(t); } catch { nb.fail('That isn’t a .json saved from Condex notes.'); } swap(Notebook.check(d)); toast('Opened.'); }
 async function bring(list) {
   const fs = [...list]; if (!fs.length) return; commit();
-  try { if (fs.length === 1 && /\.json$/i.test(fs[0].name)) { const t = await fs[0].text(); Notebook.check(JSON.parse(t)); return confirmBox('Restore this backup?', 'It replaces the notes you have now.', 'Restore', () => attempt(() => useBackup(t))); }
+  try { if (fs.length === 1 && /\.json$/i.test(fs[0].name)) { const t = await fs[0].text(); Notebook.check(JSON.parse(t)); return confirmBox('Open these notes?', 'They replace the notes you have now.', 'Open', () => attempt(() => useBackup(t))); }
     const files = await Promise.all(fs.filter(f => /\.(md|markdown|txt)$/i.test(f.name)).map(async f => ({ path: f.webkitRelativePath || f.name, text: await f.text() }))), r = nb.bring(files); if (r.ctx) nb.through([r.ctx]); refit = true; refresh(); toast(`Imported ${plural(r.notes, 'note')}${r.folders ? ` and ${plural(r.folders, 'folder')} into >${nb.label(r.ctx)}` : ''}.`, 5000);
-  } catch (e) { toast(e instanceof SyntaxError ? 'That isn’t a Condex notes backup.' : e.message, 6000); }
+  } catch (e) { toast(e instanceof SyntaxError ? 'That isn’t a .json saved from Condex notes.' : e.message, 6000); }
 }
 for (const i of ['files', 'folder']) $(i).onchange = e => { const l = [...e.target.files]; e.target.value = ''; bring(l); };
 document.ondragover = e => e.preventDefault(); document.ondrop = e => { if (e.dataTransfer.files.length) { e.preventDefault(); bring(e.dataTransfer.files); } };

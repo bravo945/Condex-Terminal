@@ -62,7 +62,7 @@ const sound = n => {
   const p = id(n, 'Memex'); n.setProp(p, 'Year', 'Num', '1945'); eq(n.propsOf(p)[0].show, '1945'); assert.throws(() => n.setProp(p, 'Year', 'Num', 'x'), /number/); n.dropProp(p, n.propsOf(p)[0].d.id); eq(n.propsOf(p).length, 0);
   assert(n.run("Tie Memex Peers >Model").ok); assert(!n.run('Git a/b').ok); assert(!n.run('Vw && cor git a/b').ok); sound(n);
   n.run('ABS >Model all'); n.run('n'); eq(n.graph(p, 1).ids.includes(id(n, 'Peers')), true);
-  const m = N.check(JSON.parse(JSON.stringify(n.backup()))); eq(m.peers().length, n.peers().length); eq(m.c.all('T').length, n.c.all('T').length); assert.throws(() => N.check({}), /backup/);
+  const m = N.check(JSON.parse(JSON.stringify(n.backup()))); eq(m.peers().length, n.peers().length); eq(m.c.all('T').length, n.c.all('T').length); assert.throws(() => N.check({}), /saved from Condex/);
 }
 { // a folder of markdown becomes a Contained context
   const n = new N(), r = n.bring([{ path: 'V/a.md', text: '[[b]] [[sub/c]]' }, { path: 'V/sub/b.md', text: '' }, { path: 'V/sub/c.md', text: '#x' }, { path: 'V/.obsidian/x.md', text: '' }, { path: 'V/p.png', text: '' }]);

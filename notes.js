@@ -483,7 +483,7 @@ Notebook.sample = () => {
   c.undo = []; c.loc = { peer: n.search('Start here').named[0].id, ctxs: [n.home] }; return n;
 };
 Notebook.check = d => { // is this a backup we can open?
-  if (!d || d.v !== 1 || d.app !== 'condex-notes' || !d.c || !d.c.s || !d.c.s.i || !d.c.s.home) throw new Error('That isn’t a Condex notes backup.');
+  if (!d || d.v !== 1 || d.app !== 'condex-notes' || !d.c || !d.c.s || !d.c.s.i || !d.c.s.home) throw new Error('That isn’t a .json saved from Condex notes.');
   const n = new Notebook(d); n.here(); return n;
 };
 Object.assign(Notebook, { links, readLink, render, tick, esc, RULES });
