@@ -62,7 +62,7 @@ const sound = n => {
   const p = id(n, 'Memex'); n.setProp(p, 'Year', 'Num', '1945'); eq(n.propsOf(p)[0].show, '1945'); assert.throws(() => n.setProp(p, 'Year', 'Num', 'x'), /number/); n.dropProp(p, n.propsOf(p)[0].d.id); eq(n.propsOf(p).length, 0);
   assert(n.run("Tie Memex Peers >Model").ok); assert(!n.run('Git a/b').ok); assert(!n.run('Vw && cor git a/b').ok); sound(n);
   n.run('ABS >Model all'); n.run('n'); eq(n.graph(p, 1).ids.includes(id(n, 'Peers')), true);
-  const m = N.check(JSON.parse(JSON.stringify(n.backup()))); eq(m.peers().length, n.peers().length); eq(m.c.all('T').length, n.c.all('T').length); assert.throws(() => N.check({}), /backup/);
+  const m = N.check(JSON.parse(JSON.stringify(n.backup()))); eq(m.peers().length, n.peers().length); eq(m.c.all('T').length, n.c.all('T').length); assert.throws(() => N.check({}), /saved from Condex/);
 }
 { // another explorer can put its own words in the sample
   const n = N.sample({ Memex: 'x', Condex: t => t + ' y' }); eq(n.text(id(n, 'Memex')), 'x'); assert(/ y$/.test(n.text(id(n, 'Condex')))); sound(n);

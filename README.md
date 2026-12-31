@@ -25,7 +25,12 @@ The graph opens on the notes that are in no context, and each context opens from
 
 A context's schemites apply to these ties. A link that breaks a rule stays in the text, but makes no tie, and the note says why. Importing a folder or an Obsidian vault makes a Contained context, with its subfolders as peers.
 
-The notebook and the terminal keep separate communities, each saved in your browser. Back up the notebook from its menu.
+The notebook is made of panels: Contexts, Graph, Note, List, Ties, ABSURDOS and Console. Drag a panel's tab to move it, or onto another panel to stack the two. Drag the line between panels to resize them, and use the strip on the left to show or hide each one. Several notes can be open at once, in tabs or side by side: Ctrl+click or Cmd+click a link, or press +. Each tab has its own place, back and forward, and the graph, list and ties follow the current one. The layout and tabs are saved in your browser. On a phone, one panel shows at a time.
+
+The notebook and the terminal keep separate communities, each saved in your browser. The notebook's menu saves it in two ways:
+
+- **Save as .json** keeps everything, to open in the notebook again.
+- **Save as markdown vault** is a zip of `.md` files for Obsidian and other editors. A context on a link becomes a property that holds the link, `#contexts` stay as tags, and other names become aliases. Context rules and absolved notes are left out.
 
 ### List explorer (preview)
 
@@ -60,8 +65,10 @@ What you make in Condex is saved in your browser, for the address you open it at
 - `notes.html`, `notes.js`: the notebook's screen, and how notes and links become peers and ties
 - `lii.html`: the notebook's list explorer
 - `style.css`: the design, shared by every page. `condex.css`: what the pages add to it, such as the context colours
+- `panels.js`: the notebook's movable panels
+- `vault.js`: turns the notebook into a folder of markdown
 - `git.js`: reads Git repositories into Condex
 - `index.html`: the screen and the live graph
 - `server.js`: serves the page and fetches repositories
-- `test.js`: run with `node test.js`, which also runs `notes-test.js`
+- `test.js`: run with `node test.js`, which also runs `notes-test.js`, `vault-test.js` and `panels-test.js`
 - `install.sh`, `update.sh`: the server setup and its updates

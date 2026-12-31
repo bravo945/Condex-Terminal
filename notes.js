@@ -381,8 +381,10 @@ const SAMPLE = [
 Try these first:
 
 - [ ] Click a circle in the graph to open that note
-- [ ] Click a context such as Model, above the graph, to see only the notes in it. Click a second one to see the notes in both
+- [ ] Click a context such as Model in Contexts to see only the notes in it. Click a second one to see the notes in both
 - [ ] Press **Edit** and type \`[[\` to link a note
+- [ ] Drag the Ties tab onto another panel, or to the edge of one
+- [ ] Ctrl+click or Cmd+click a link to open it in its own tab
 - [ ] Rename a note, then check that the links to it still work
 
 ## Writing ties
@@ -432,7 +434,7 @@ A name is not an identity. Rename this note and every link to it holds, because 
 ['Properties', `Data that belongs to one peer and needs no tie. A property is defined once, with a type, and then any peer can carry it. #Model`],
 ['ABSURDOS', `The undefined fullness that everything is defined out of. It is not a null.
 
-Deleting a note absolves it back into ABSURDOS. It keeps its ID and can be brought back, with its ties, from the ground beneath the graph. #Model`],
+Deleting a note absolves it back into ABSURDOS. It keeps its ID and can be brought back, with its ties, from the ABSURDOS panel. #Model`],
 ['Memex', `Vannevar Bush described the memex in 1945, in "As We May Think": a desk that stores a person's books and records, and lets them join any two items into a trail.
 
 [[>Inspires, Hypertext]] #History`],
@@ -482,7 +484,7 @@ Notebook.sample = (swaps = {}) => {
   c.undo = []; c.loc = { peer: n.search('Start here').named[0].id, ctxs: [n.home] }; return n;
 };
 Notebook.check = d => { // is this a backup we can open?
-  if (!d || d.v !== 1 || d.app !== 'condex-notes' || !d.c || !d.c.s || !d.c.s.i || !d.c.s.home) throw new Error('That isn’t a Condex notes backup.');
+  if (!d || d.v !== 1 || d.app !== 'condex-notes' || !d.c || !d.c.s || !d.c.s.i || !d.c.s.home) throw new Error('That isn’t a .json saved from Condex notes.');
   const n = new Notebook(d); n.here(); return n;
 };
 Object.assign(Notebook, { links, readLink, render, tick, esc, RULES });
