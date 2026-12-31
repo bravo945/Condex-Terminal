@@ -6,7 +6,7 @@
 'use strict';
 const http = require('http'), https = require('https'), fs = require('fs'), path = require('path'), { address } = require('./git.js');
 const PORT = +process.env.PORT || 8080, HOST = process.env.HOST || '127.0.0.1', MAX = 150 * 1024 * 1024;
-const FILES = { '/': 'index.html', '/index.html': 'index.html', '/condex.js': 'condex.js', '/git.js': 'git.js', '/notes': 'notes.html', '/notes.html': 'notes.html', '/notes.js': 'notes.js', '/style.css': 'style.css', '/condex.css': 'condex.css' };
+const FILES = { '/': 'index.html', '/index.html': 'index.html', '/condex.js': 'condex.js', '/git.js': 'git.js', '/notes': 'notes.html', '/notes.html': 'notes.html', '/notes.js': 'notes.js', '/panels.js': 'panels.js', '/vault.js': 'vault.js', '/style.css': 'style.css', '/condex.css': 'condex.css' };
 
 // Follows redirects, but only between the Git hosts themselves
 function get(url, left = 5) {

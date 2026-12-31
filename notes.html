@@ -8,13 +8,34 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="condex.css">
 <style>
-body{grid-template:auto minmax(0,1fr)/minmax(0,1.2fr) minmax(0,1fr)}
+body{grid-template:auto minmax(0,1fr)/auto minmax(0,1fr)}
+#ribbon{display:flex;flex-direction:column;border-right:var(--border);overflow-y:auto;scrollbar-width:none}#ribbon button{border:0;flex:none;padding:0}#ribbon button:last-child{margin-top:auto}
+#ribbon [aria-pressed=true]:not(:hover){background:var(--gold-faint);color:var(--gold);box-shadow:inset 3px 0 var(--gold)}
+#work{display:flex;min-height:0}#work>*{flex:1}
+.panelsplit{display:flex;min-height:0}.panelsplit.across-col{flex-direction:column}
+.panel{display:flex;flex-direction:column;min-height:0;overflow:hidden}.panelbody{flex:1;display:flex;flex-direction:column;min-height:0;position:relative}.panelbody>*{flex:1;min-height:0}
+.panelline{flex:0 0 1px;background:var(--gold-dim);position:relative;z-index:3;touch-action:none;cursor:col-resize}.panelline::after{content:"";position:absolute;inset:0 -5px}.across-col>.panelline{cursor:row-resize}.across-col>.panelline::after{inset:-5px 0}
+.panelline:hover,.panelline.on,.panelline:focus-visible{background:var(--gold);box-shadow:0 0 0 1px var(--gold);outline:0}
+.paneltabs{display:flex;flex:none;background:var(--surface-1);border-bottom:var(--border);overflow-x:auto;scrollbar-width:none}
+.paneltab{display:flex;flex:none;border-right:var(--border)}.paneltab button{border:0;min-height:32px;min-width:0;font-size:13px;color:var(--text-muted);box-shadow:none!important}.paneltab [role=tab]{padding:0 2px 0 12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.paneltab .shut{padding:0 6px}.paneltab .shut svg{width:14px;height:14px;vertical-align:-2px}
+.paneltab [role=tab]:active{background:none;color:var(--gold)}
+#ribbon .glyph{font:700 16px/1 var(--font-mono)}
+.paneltab [role=tab]{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.more{border:0;flex:none;min-height:32px;min-width:36px;padding:0;font-size:18px;position:sticky;right:0;background:var(--surface-1)}
+.notetab{display:flex;flex-direction:column;min-height:0;position:relative}.notetab .ntext{cursor:text}
+.paneltab.front{background:var(--canvas);box-shadow:inset 0 2px var(--gold)}.paneltab.front [role=tab]{color:var(--gold)}.paneltab.front.aside{box-shadow:inset 0 2px var(--gold-dim)}.paneltab.front.aside [role=tab]{color:var(--text-muted)}
+@media(hover:hover){.paneltab button:not(:disabled):hover{background:none;color:var(--gold)}.paneltab .shut:not(:disabled):hover{background:var(--gold);color:var(--on-gold)}}
+@media(pointer:coarse){.paneltab button,.more{min-height:44px;min-width:44px}.paneltab .shut{padding:0 14px}.panelline::after{inset:0 -12px}.across-col>.panelline::after{inset:-12px 0}}
+.dropshade{position:fixed;z-index:30;background:var(--gold-faint);border:2px solid var(--gold);pointer-events:none}.dragtag{position:fixed;left:0;top:0;z-index:31;background:var(--gold);color:var(--on-gold);padding:4px 12px;font-size:13px;pointer-events:none}
+.dragging,.dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.nopanels,.none{color:var(--text-muted);padding:16px 20px}
+.panelnav{display:none}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:square;display:inline-block;vertical-align:-5px}
 button.bare{border:0;padding:0 6px}
 input,select,textarea{min-height:44px;font-size:16px}
 #path{flex:1;font:14px/1.4 var(--font-mono);color:var(--gold);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#map{position:relative;border-right:var(--border);display:flex;flex-direction:column;min-height:0}
-#lens{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;flex:none;scrollbar-width:thin;border-bottom:var(--border)}
+#map{position:relative;display:flex;flex-direction:column;min-height:0}
+#lens{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:10px 12px;overflow-y:auto;scrollbar-width:thin}
 #lens button{flex:none}
 .chip{display:flex;flex:none}.chip button:first-child{border-right:0;padding:0;display:grid;place-items:center}.chip button:last-child{border-left:0;padding-left:2px}
 .dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--c);background:var(--c);display:inline-block;flex:none}.off .dot{background:none}
@@ -23,30 +44,27 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 #tools{position:absolute;right:12px;top:10px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;pointer-events:none}#tools>*{pointer-events:auto;width:auto}
 #tools button:not([aria-pressed=true],:hover){background:var(--glass)}
 #hint{position:absolute;left:16px;bottom:8px;margin:0;font-size:13px;color:var(--text-muted);pointer-events:none}
-#ground{flex:none;display:flex;align-items:center;gap:7px;min-height:48px;border:0;border-top:2px solid var(--gold-dim);background:var(--surface-2);font-weight:700;font-size:15px;text-align:left;padding:0 16px}
-#ground i{width:10px;height:10px;border:2px solid currentColor;border-radius:50%;flex:none}#ground span{margin-right:auto}
-#ground small{font-weight:400;color:inherit}
-#con{flex:none;border-top:var(--border);background:var(--surface-1);font:14px/1.55 var(--font-mono)}
-#con output{display:block;max-height:180px;overflow:auto;padding:8px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
-#con form{display:flex;align-items:center;padding:0 16px;gap:8px}#con label{margin:0;font-size:inherit}#con input{flex:1;background:none;border:0;padding:0;outline:0;font-family:inherit}#con form:focus-within{box-shadow:inset 0 2px var(--gold)}
+#con{display:flex;flex-direction:column;background:var(--surface-1);font:14px/1.55 var(--font-mono)}
+#con output{display:block;flex:1;min-height:0;overflow:auto;padding:8px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+#con form{flex:none;border-top:var(--border);display:flex;align-items:center;padding:0 16px;gap:8px}#con label{margin:0;font-size:inherit}#con input{flex:1;background:none;border:0;padding:0;outline:0;font-family:inherit}#con form:focus-within{box-shadow:inset 0 2px var(--gold)}
 #pane{display:flex;flex-direction:column;min-height:0;position:relative}
 #note{display:flex;flex-direction:column;min-height:0;flex:1}
-#bar{display:flex;gap:8px;align-items:center;padding:10px 20px 0}
-#title{flex:1;font-weight:700;font-size:23px;line-height:1.2;color:var(--gold);background:none;border-color:transparent;padding:0;height:44px}#title:hover{border-bottom-color:var(--gold-dim)}#title:focus{border-bottom-color:var(--gold);outline:0}
-#scroll,#list{flex:1;overflow-y:auto;padding:4px 20px 28px;overscroll-behavior:contain}#list{padding-top:14px}
-#scroll>*,#list>*{max-width:44rem}
-#text{display:block;resize:none;border:0;outline:0;background:none;padding:12px 0;font:15px/1.65 var(--font-mono);min-height:45vh;overflow:hidden}
-#read{overflow-wrap:anywhere;padding:8px 0 16px;min-height:120px;line-height:1.65}
-#read :is(h1,h2,h3,h4,h5,h6){font-size:18px;margin:1.3em 0 .4em;white-space:normal}#read h1{font-size:22px}#read :is(h3,h4,h5,h6){font-size:16px}
-#read p{margin:.7em 0;white-space:pre-line}#read :is(ul,ol){margin:.6em 0}#read li.task{list-style:none;margin-left:-1.4em;display:grid;grid-template-columns:28px minmax(0,1fr)}#read .task input{width:18px;height:18px;min-height:0;margin:4px 0 0}
-#read a:is([data-id],[data-ctx],[data-new]){cursor:pointer;text-decoration-line:underline;text-decoration-color:var(--c,var(--text-muted));text-decoration-thickness:2px}
-#read a[data-ctx]{color:var(--c);text-decoration:none}#read a[data-new]{color:var(--text-muted);text-decoration-style:dashed}
-@media(hover:hover){#read a:is([data-id],[data-ctx],[data-new]):hover{color:var(--on-gold)}}
-#read blockquote{margin:.8em 0}#read hr{margin-block:1.5em}#read table{font-size:14px;margin:.7em 0}#read pre{margin:.7em 0;font-size:14px}
+:is(#bar,.nbar){display:flex;gap:8px;align-items:center;padding:10px 20px 0}
+:is(#title,.ntitle){flex:1;font-weight:700;font-size:23px;line-height:1.2;color:var(--gold);background:none;border-color:transparent;padding:0;height:44px}:is(#title,.ntitle):hover{border-bottom-color:var(--gold-dim)}:is(#title,.ntitle):focus{border-bottom-color:var(--gold);outline:0}
+:is(#scroll,.nscroll),#list,#about,#ground{flex:1;overflow-y:auto;padding:4px 20px 28px;overscroll-behavior:contain}:is(#list,#ground){padding-top:14px}
+:is(:is(#scroll,.nscroll),#list,#about,#ground)>*{max-width:44rem}
+:is(#text,.ntext){display:block;resize:none;border:0;outline:0;background:none;padding:12px 0;font:15px/1.65 var(--font-mono);min-height:12em;overflow:hidden}
+:is(#read,.nread){overflow-wrap:anywhere;padding:8px 0 16px;min-height:120px;line-height:1.65}
+:is(#read,.nread) :is(h1,h2,h3,h4,h5,h6){font-size:18px;margin:1.3em 0 .4em;white-space:normal}:is(#read,.nread) h1{font-size:22px}:is(#read,.nread) :is(h3,h4,h5,h6){font-size:16px}
+:is(#read,.nread) p{margin:.7em 0;white-space:pre-line}:is(#read,.nread) :is(ul,ol){margin:.6em 0}:is(#read,.nread) li.task{list-style:none;margin-left:-1.4em;display:grid;grid-template-columns:28px minmax(0,1fr)}:is(#read,.nread) .task input{width:18px;height:18px;min-height:0;margin:4px 0 0}
+:is(#read,.nread) a:is([data-id],[data-ctx],[data-new]){cursor:pointer;text-decoration-line:underline;text-decoration-color:var(--c,var(--text-muted));text-decoration-thickness:2px}
+:is(#read,.nread) a[data-ctx]{color:var(--c);text-decoration:none}:is(#read,.nread) a[data-new]{color:var(--text-muted);text-decoration-style:dashed}
+@media(hover:hover){:is(#read,.nread) a:is([data-id],[data-ctx],[data-new]):hover{color:var(--on-gold)}}
+:is(#read,.nread) blockquote{margin:.8em 0}:is(#read,.nread) hr{margin-block:1.5em}:is(#read,.nread) table{font-size:14px;margin:.7em 0}:is(#read,.nread) pre{margin:.7em 0;font-size:14px}
 .embed{display:block;border:var(--border);padding:4px 14px;margin:.6em 0;background:var(--surface-1)}
 .scroll{overflow-x:auto}
 #about h2,#list h2{font-size:16px;margin:22px 0 6px}#list h2:first-child{font-size:22px;margin-top:0}
-#about{border-top:var(--border)}
+#about>.row:first-child h2{margin-top:10px}
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}.row input{flex:1 1 120px;width:auto}
 button.link{display:flex;align-items:center;width:100%;gap:8px;text-align:left;border:0;padding:0 8px;margin-inline:-8px;min-height:40px;font-size:15px;color:var(--text);line-height:1.5}
 .link b{font-weight:400;overflow-wrap:anywhere;flex:0 1 auto}.link.head b{font-weight:700}.link small{color:var(--text-muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 100 auto}#hits .link b{flex:none;max-width:65%}
@@ -62,12 +80,11 @@ dialog h2{font-size:19px;margin:0 0 12px}dialog label{margin:10px 0 4px}dialog .
 dialog p{margin:8px 0}
 #chain{font:14px/1.5 var(--font-mono);color:var(--green);margin:10px 0 0;overflow-wrap:anywhere}#next{display:flex;gap:4px;overflow-x:auto;padding:6px 0}#next button{flex:none;font-family:var(--font-mono)}
 #toast{position:fixed;left:50%;bottom:72px;transform:translateX(-50%);background:var(--surface-2);color:var(--text);border:1px solid var(--gold);padding:10px 16px;font-size:14px;z-index:20;max-width:calc(100vw - 32px)}
-#tabs{display:none}
 @media(max-width:1100px){.wide{display:none}}
 @media(max-width:760px){
- body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#map,#pane{grid-area:2/1}#map{border:0}body:not(.note) #pane,body.note #map{display:none}
- #tabs{grid-area:3/1;display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--gold-dim)}#tabs button{border:0;min-height:50px}
- header.bar{padding:6px 10px;gap:4px}h1{display:none}header button{padding:0 9px}#path{font-size:13px;padding-left:4px}#bar,#scroll,#list{padding-inline:16px}#lens{padding-inline:12px}#toast{bottom:110px}#hint,#fwd{display:none}
+ body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#ribbon{display:none}#work{flex-direction:column}#work>.panelstrip{flex:none;border-bottom:var(--border)}.panelstrip #lens{flex-wrap:nowrap;overflow:auto hidden}
+ .panelnav:not([hidden]){display:flex;overflow-x:auto;border-top:2px solid var(--gold-dim)}.panelnav button{flex:1 0 auto;border:0;min-height:50px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.panelnav .shut{flex:none;padding:0 8px}.panelnav .more{flex:none;min-width:48px}
+ header.bar{padding:6px 10px;gap:4px}h1{display:none}header button{padding:0 9px}#path{font-size:13px;padding-left:4px}:is(#bar,.nbar),:is(#scroll,.nscroll),#list,#about,#ground{padding-inline:16px}#toast{bottom:110px}#hint,#fwd{display:none}
 }
 </style>
 </head>
@@ -76,6 +93,9 @@ dialog p{margin:8px 0}
 <symbol id="s-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="s-fwd" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
 <symbol id="s-find" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l5 5"/></symbol><symbol id="s-new" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
 <symbol id="s-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a6 6 0 010 12h-3"/></symbol><symbol id="s-more" viewBox="0 0 24 24"><path d="M5 7h14M5 12h14M5 17h14"/></symbol>
+<symbol id="s-contexts" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></symbol><symbol id="s-graph" viewBox="0 0 24 24"><circle cx="6" cy="7" r="3"/><circle cx="18" cy="9" r="3"/><circle cx="10" cy="19" r="3"/><path d="M9 7.500l6 1M7 10l2 6M16 11.500l-4 5"/></symbol>
+<symbol id="s-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></symbol><symbol id="s-note" viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM8 11h8M8 15h8"/></symbol>
+<symbol id="s-ties" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="12" r="3"/><path d="M8 12h8"/></symbol><symbol id="s-console" viewBox="0 0 24 24"><path d="M4 7l5 5-5 5M12 18h8"/></symbol><symbol id="s-panels" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM10 4v16M10 12h11"/></symbol>
 <symbol id="s-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></symbol>
 </defs></svg>
 <header class="bar">
@@ -88,28 +108,33 @@ dialog p{margin:8px 0}
 <button id="new" type="button" class="main" aria-label="New note"><svg class="i"><use href="#s-new"/></svg> <span class="wide">New note</span></button>
 <button id="more" type="button" aria-label="Menu"><svg class="i"><use href="#s-more"/></svg></button>
 </header>
-<section id="map" aria-label="Explorer">
+<nav id="ribbon" aria-label="Panels"></nav>
+<main id="work"></main>
 <div id="lens" aria-label="Contexts"></div>
+<section id="map">
 <div id="stage"><canvas id="cv" aria-label="Graph of the notes. Search lists the same notes as text."></canvas>
-<div id="tools"><button id="near" type="button" aria-pressed="false">Nearby</button><select id="depth" aria-label="How many ties away" hidden><option value="1">1 tie away</option><option value="2">2 ties away</option><option value="3">3 ties away</option></select><button id="tie" type="button" aria-pressed="false">Tie</button><button id="fit" type="button">Fit</button><button id="conb" type="button" aria-expanded="false">Console</button></div>
+<div id="tools"><button id="near" type="button" aria-pressed="false">Nearby</button><select id="depth" aria-label="How many ties away" hidden><option value="1">1 tie away</option><option value="2">2 ties away</option><option value="3">3 ties away</option></select><button id="tie" type="button" aria-pressed="false">Tie</button><button id="fit" type="button">Fit</button></div>
 <p id="hint"></p></div>
-<button id="ground" type="button"></button>
-<div id="con" hidden><output id="cout" aria-live="polite"></output><form id="cform"><label for="cin" class="ctx">$</label><input id="cin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Vw, Vt 'Peers', Help"></form></div>
 </section>
+<div id="con"><output id="cout" aria-live="polite"></output><form id="cform"><label for="cin" class="ctx">$</label><input id="cin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Vw, Vt 'Peers', Help"></form></div>
 <section id="pane">
 <div id="note" hidden>
 <div id="bar"><input id="title" aria-label="Title" autocomplete="off"><button id="mode" type="button" title="Ctrl+E">Edit</button><button id="shut" type="button" aria-label="Close note" title="Close the note and see its context"><svg class="i"><use href="#s-x"/></svg></button></div>
-<div id="scroll"><div id="warn"></div><textarea id="text" aria-label="Markdown" spellcheck="true" hidden></textarea><article id="read"></article><section id="about"></section></div>
+<div id="scroll"><div id="warn"></div><textarea id="text" aria-label="Markdown" spellcheck="true" hidden></textarea><article id="read"></article></div>
 <div id="pop" role="listbox" hidden></div>
 </div>
-<div id="list"></div>
+<p id="nonote" class="none">No note is open. Pick one in the graph or the list, or make a new one.</p>
 </section>
-<nav id="tabs"><button id="tmap" type="button" aria-pressed="true">Explorer</button><button id="tnote" type="button" aria-pressed="false">Note</button></nav>
+<div id="list"></div>
+<div id="about"></div>
+<div id="ground"></div>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden></div>
 <input id="files" type="file" accept=".md,.markdown,.txt,.json" multiple hidden><input id="folder" type="file" webkitdirectory multiple hidden>
 <script src="condex.js"></script>
 <script src="notes.js"></script>
+<script src="vault.js"></script>
+<script src="panels.js"></script>
 <script>
 (async () => {
 const $ = i => document.getElementById(i), esc = Notebook.esc, KEY = 'condex-notes-1', wideHover = matchMedia('(hover:hover)'), still = matchMedia('(prefers-reduced-motion:reduce)');
@@ -127,13 +152,13 @@ let nb = null, pos = {}, warned = false, lost = '';
 try { const s = disk && await get('now'); if (s) { try { nb = new Notebook(JSON.parse(s)); pos = JSON.parse(await get('pos') || '{}'); } catch (e) { lost = s; } } } catch {}
 if (!nb) nb = Notebook.sample();
 const other = 'BroadcastChannel' in self ? new BroadcastChannel(KEY) : null; // another tab saved: show its version
-if (other) other.onmessage = async () => { if (dirty) return; try { const at = nb.c.loc, m = new Notebook(JSON.parse(await get('now'))); m.c.loc = at; m.c.fixLoc(); nb = m; refresh(); } catch {} };
+if (other) other.onmessage = async () => { if (dirty) return; try { const { loc, trail, ahead } = nb.c, m = new Notebook(JSON.parse(await get('now'))); Object.assign(m.c, { loc, trail, ahead }); m.c.fixLoc(); nb = m; refresh(); } catch {} };
 function put(k, v) { return new Promise((ok, no) => { const tx = disk.transaction('state', 'readwrite'); tx.objectStore('state').put(v, k); tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error); }); }
 let keepT = 0;
 function keep() { clearTimeout(keepT); keepT = setTimeout(store, 150); }
 async function store() {
   clearTimeout(keepT); try { if (lost) { await put('unread', lost); lost = ''; } await put('now', JSON.stringify(nb.save())); await put('pos', JSON.stringify(pos)); other?.postMessage(1); warned = false; }
-  catch { if (!warned) { warned = true; toast('This browser couldn’t save your notes. Copy a backup from the menu before you close the page.', 9000); } }
+  catch { if (!warned) { warned = true; toast('This browser couldn’t save your notes. Save them from the menu before you close the page.', 9000); } }
 }
 
 // ---------- small helpers ----------
@@ -147,15 +172,16 @@ function dialog(html, ready) { const d = $('dlg'); $('toast').hidden = true; d.i
 const confirmBox = (title, body, word, yes) => dialog(`<h2>${esc(title)}</h2><p>${esc(body)}</p><div class="end"><button type="button" data-shut>Cancel</button><button type="button" class="main" id="yes">${esc(word)}</button></div>`, d => { d.querySelector('#yes').onclick = () => { d.close(); yes(); }; });
 
 // ---------- the note ----------
-let editing = pref.get('edit', false), dirty = false, typeT = 0, shown = null;
+let editing = pref.get('edit', false), dirty = false, typeT = 0, shown = null, drawn = null; // drawn: the tab last drawn
 const here = () => nb.c.loc.peer;
 let whole = false; // at the origin, show every note instead of only those without a context
 const atHome = () => nb.c.loc.ctxs.length === 1 && nb.c.loc.ctxs[0] === nb.home, looseView = () => atHome() && !whole;
 const commit = caret => { clearTimeout(typeT); if (!dirty || !shown) return; dirty = false; const id = shown; if (!nb.c.get(id) || nb.c.get(id).gone) return; attempt(() => nb.write(id, $('text').value, caret)); keep(); };
 const grow = () => { const t = $('text'), s = $('scroll'), y = s.scrollTop; t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; s.scrollTop = y; };
 const go = fn => { commit(); fn(); refresh(); };
-function openNote(id, edit) { go(() => { nb.open(id); if (edit !== undefined) editing = edit; }); document.body.classList.add('note'); tabs(); if (editing && edit) { $('text').focus({ preventScroll: true }); } }
-const through = ctxs => { refit = true; go(() => nb.c.go({ peer: null, ctxs })); }; // to the context itself, not the note seen through it
+const apart = e => e.ctrlKey || e.metaKey || e.button === 1;
+function openNote(id, edit, own) { if (own) addTab(nb.c.loc); go(() => { nb.open(id); if (own) nb.c.trail = []; if (edit !== undefined) editing = edit; }); ws.narrow() || edit || !(ws.on(cur.id) || ws.on('ties')) ? ws.show(cur.id) : ws.front(cur.id); if (editing && edit) { $('text').focus({ preventScroll: true }); } }
+const through = (ctxs, own) => { if (own) addTab(nb.c.loc); refit = true; go(() => { nb.c.go({ peer: null, ctxs }); if (own) nb.c.trail = []; }); }; // to the context itself, not the note seen through it
 function linkHtml(from) {
   const L = nb.look();
   return l => {
@@ -165,14 +191,16 @@ function linkHtml(from) {
     return to ? `<a role="link" tabindex="0" data-id="${to.id}"${style} title="${esc((l.ctxs.length ? l.ctxs.map(x => '>' + x).join(', ') : '>Links') + ', ' + to.id)}">${name}</a>` : `<a role="link" tabindex="0" data-new="${esc(l.target)}" title="Make this note">${name}</a>`;
   };
 }
-function drawRead() {
-  const id = here(), link = linkHtml(id);
+function readHtml(id) {
+  const link = linkHtml(id);
   const embed = l => { const to = l.target && nb.find(l.target, id, nb.look()); return to && to.id !== id ? `<span class="embed">${link(l)}${Notebook.render(nb.text(to.id), { link: linkHtml(to.id) })}</span>` : link(l); };
-  $('read').innerHTML = Notebook.render(nb.text(id), { link, embed, tasks: true }) || '<p class="dim">Nothing written yet.</p>';
+  return Notebook.render(nb.text(id), { link, embed, tasks: true }) || '<p class="dim">Nothing written yet.</p>';
 }
+const warnHtml = id => (nb.refused.get(id) || []).map(r => `<p${r.soft ? ' class="soft"' : ''}><b>${esc(r.words)}</b>: ${esc(r.why)}</p>`).join('');
 function drawAbout() {
-  const id = here(), x = nb.c.get(id), names = nb.c.names(id), ties = nb.tiesOf(id), props = nb.propsOf(id), files = (x.props.Media || []).filter(f => f !== nb.media(id));
-  $('warn').innerHTML = (nb.refused.get(id) || []).map(r => `<p${r.soft ? ' class="soft"' : ''}><b>${esc(r.words)}</b>: ${esc(r.why)}</p>`).join('');
+  const id = here(); if (!id) { $('about').innerHTML = '<p class="dim" style="margin-top:12px">Open a note to see its ties, names and properties.</p>'; return; }
+  const x = nb.c.get(id), names = nb.c.names(id), ties = nb.tiesOf(id), props = nb.propsOf(id), files = (x.props.Media || []).filter(f => f !== nb.media(id));
+  $('warn').innerHTML = warnHtml(id);
   const how = e => e.here && e.there ? 'written in both' : e.here ? 'written here' : e.there ? 'written there' : 'by hand';
   const tie = (c, e) => { const own = e.other === c; return `<div class="tie" style="--c:${color(c)}"><span class="arr" aria-hidden="true">${own ? '' : e.arrow ? e.out ? '→' : '←' : '—'}</span>${own || nb.c.get(e.other).k !== 'P' ? `<button type="button" class="link" data-ctx="${e.other}"><b>${own ? 'This note is in it' : '>' + esc(nb.label(e.other))}</b><small>${how(e)}</small></button>` : noteRow(e.other, how(e))}${e.t.hand || !e.t.via ? `<button type="button" class="bare" data-untie="${e.t.id}" aria-label="Untie">${X}</button>` : ''}</div>`; };
   $('about').innerHTML = `<div class="row"><h2 style="margin-right:auto">Ties</h2><button type="button" class="bare" id="handtie">Tie by hand</button></div>`
@@ -182,30 +210,31 @@ function drawAbout() {
     + `<p class="dim" style="font-size:14px">${id}, made ${new Date(x.created).toLocaleString()}, changed ${new Date(x.modified).toLocaleString()}</p><div class="row"><button type="button" id="copymd">Copy markdown</button><button type="button" id="abs">Absolve</button></div>`;
 }
 function drawNote() {
-  const id = here(); $('note').hidden = !id; $('list').hidden = !!id; closePop();
-  if (!id) { shown = null; return drawList(); }
-  const fresh = shown !== id; shown = id;
+  const id = here(), same = drawn === cur, fresh = shown !== id || !same, y = same ? 0 : cur.y; drawn = cur; $('note').hidden = !id; $('nonote').hidden = !!id; closePop(); drawList(); shown = id;
+  if (fresh && same) id ? ws.turn('list', cur.id) : ws.turn(cur.id, 'list'); // where the two are stacked, show the one that applies
+  if (!id) return drawAbout();
   if (document.activeElement !== $('title') || fresh) $('title').value = nb.c.names(id)[0] || ''; $('title').placeholder = id;
   $('text').hidden = !editing; $('read').hidden = editing; $('mode').textContent = editing ? 'Read' : 'Edit';
-  if (editing) { if (!dirty && $('text').value !== nb.text(id)) $('text').value = nb.text(id); grow(); } else drawRead();
-  drawAbout(); if (fresh) $('scroll').scrollTop = 0;
+  if (editing) { if (!dirty && $('text').value !== nb.text(id)) $('text').value = nb.text(id); grow(); } else $('read').innerHTML = readHtml(id);
+  drawAbout(); if (fresh) $('scroll').scrollTop = cur.y = y;
 }
 function drawList() { // no note is open: what this place holds
   const cs = nb.c.loc.ctxs, home = cs.length === 1 && cs[0] === nb.home, one = cs.length === 1 && !home ? nb.c.get(cs[0]) : null, ids = (looseView() ? nb.loose() : nb.here()).sort((a, b) => nb.c.get(b).modified.localeCompare(nb.c.get(a).modified));
   let h = `<h2>${cs.map(c => home ? (whole ? 'All notes' : 'Notes without a context') : `${dot(c)} ${esc(nb.label(c))}`).join(' and ')}</h2><p class="dim" style="margin:0 0 8px">${plural(ids.length, 'note')}${cs.length > 1 ? ' in all of these contexts' : ''}</p>`;
   h += ids.slice(0, 300).map(id => noteRow(id, new Date(nb.c.get(id).modified).toLocaleDateString())).join('') + (ids.length > 300 ? `<p class="dim">and ${ids.length - 300} more. Search to find them.</p>` : '');
-  if (home && !whole) h += `<p class="dim">${ids.length ? 'Notes in a context are under its name above the graph.' : nb.peers().length ? 'Every note is in a context. Pick one above the graph.' : 'New notes start here.'}</p>`;
+  if (home && !whole) h += `<p class="dim">${ids.length ? 'To see the notes in a context, pick it in Contexts.' : nb.peers().length ? 'Every note is in a context. Pick one in Contexts.' : 'New notes start here.'}</p>`;
   if (one) {
     h += `<h2>Rules</h2>` + Object.entries(Notebook.RULES).map(([r, t]) => `<label class="rule"><input type="checkbox" data-rule="${r}"${one.sch.includes(r) ? ' checked' : ''}><span>${r}<small>${t}</small></span></label>`).join('');
     if (!one.fixed && !one.enumOf) h += `<h2>Name</h2><form class="row" id="cname"><input id="cnamein" value="${esc(one.name)}" aria-label="Context name"><button>Rename</button></form><p class="dim">Contexts have only one name, so renaming one rewrites it in your notes.</p><button type="button" id="absctx">Absolve this context</button>`;
   }
   $('list').innerHTML = h;
 }
+for (const i of ['list', 'about', 'read']) { $(i).onmousedown = e => { if (e.button === 1 && e.target.closest('[data-id],[data-ctx]')) e.preventDefault(); }; $(i).onauxclick = e => { if (e.button === 1 && e.target.closest('[data-id],[data-ctx]')) $(i).onclick(e); }; }
 $('list').onclick = $('about').onclick = $('read').onclick = e => {
   const id = here(), b = e.target.closest('[data-id],[data-ctx],[data-new],[data-untie],[data-unname],[data-prop],[data-unprop],button,input'); if (!b) return; const d = b.dataset;
   if (d.line !== undefined) { attempt(() => nb.write(id, Notebook.tick(nb.text(id), +d.line))); return refresh(); }
-  if (d.id) return openNote(d.id); if (d.ctx) return through([d.ctx]);
-  if (d.new) return makeNote(d.new); 
+  if (d.id) return openNote(d.id, undefined, apart(e)); if (d.ctx) return through([d.ctx], apart(e));
+  if (d.new) return makeNote(d.new, apart(e));
   const act = fn => go(() => attempt(fn));
   if (d.untie) return act(() => nb.untie(d.untie)); if (d.unname) return act(() => nb.unalias(id, d.unname)); if (d.unprop) return act(() => nb.dropProp(id, d.unprop));
   if (d.prop || b.id === 'addprop') return propBox(id, d.prop);
@@ -233,10 +262,18 @@ $('text').oninput = () => { dirty = true; grow(); offer(); clearTimeout(typeT); 
 $('text').onblur = () => { setTimeout(() => { if (document.activeElement !== $('text')) closePop(); }, 200); if (dirty) { commit(); softRefresh(); } else if (shown && nb.text(shown) === $('text').value) { attempt(() => nb.write(shown, $('text').value)); } };
 addEventListener('visibilitychange', () => { if (document.hidden) { commit(); store(); } });
 addEventListener('pagehide', () => { commit(); store(); });
-function softRefresh() { if (here() !== shown) return refresh(); drawAbout(); drawTop(); regraph(); keep(); }
+function softRefresh() { if (here() !== shown) return refresh(); drawAbout(); drawList(); drawTop(); regraph(); drawAside(); keep(); }
 
+// Saving a file. Inside claude.ai the page has to ask for it; anywhere else a plain link does it
+let saver = null; self.claude?.use?.('downloads').then(x => saver = x, () => {});
+async function save(name, ext, data) {
+  const filename = `${name}-${new Date().toLocaleDateString('sv')}.${ext}`;
+  if (saver) { try { await saver.save({ filename, data }); toast('Saved.'); } catch (e) { if (e.code !== 'declined') toast(e.code === 'rate_limited' ? 'Another save is still open. Try again in a moment.' : 'This view can’t save files. Open the page in a browser on a computer, or copy the .json from the menu.', 7000); } return; }
+  if (self !== self.top) return toast('This view can’t save files yet. Try again in a moment, or copy the .json from the menu.', 7000);
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data])); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast('Copied.'); } catch { toast('The browser blocked copying.'); } }
-function makeNote(name) { const ctxs = nb.c.loc.ctxs; commit(); const id = attempt(() => nb.create(name, '', ctxs.filter(c => c !== nb.home))); if (id) openNote(id, true); }
+function makeNote(name, own) { const ctxs = nb.c.loc.ctxs; commit(); const id = attempt(() => nb.create(name, '', ctxs.filter(c => c !== nb.home))); if (id) openNote(id, true, own); }
 function newNote() { let n = 'Untitled'; const L = nb.look(); for (let i = 2; L.loose.has(n.toLowerCase()); i++) n = 'Untitled ' + i; makeNote(n); $('title').focus(); $('title').select(); }
 function askName(title, value, word, fn, note = '') { dialog(`<h2>${esc(title)}</h2><form><input id="askin" aria-label="Name" autocomplete="off" value="${esc(value)}">${note ? `<p class="dim">${esc(note)}</p>` : ''}<div class="end"><button type="button" data-shut>Cancel</button><button class="main">${esc(word)}</button></div></form>`, d => { const i = d.querySelector('input'); i.focus(); i.select(); d.querySelector('form').onsubmit = e => { e.preventDefault(); commit(); if (attempt(() => (fn(i.value), true))) { d.close(); refresh(); } }; }); }
 function propBox(id, pid) {
@@ -293,13 +330,15 @@ const hiddenTies = new Set(pref.get('hide', []));
 function drawTop() {
   const c = nb.c, cs = c.loc.ctxs, home = atHome(); if (!home) whole = false; $('path').textContent = nb.path(); $('back').disabled = !c.trail.length; $('fwd').disabled = !c.ahead.length; $('undo').disabled = !c.undo.length; $('undo').title = c.undo.length ? `Undo ${c.undo[c.undo.length - 1].label}` : 'Nothing to undo';
   const at = $('lens').scrollLeft; $('lens').innerHTML = `<button type="button" data-loose aria-pressed="${home && !whole}">No context</button><button type="button" data-all aria-pressed="${home && whole}">All</button>` + nb.contexts().map(x => `<span class="chip${hiddenTies.has(x.id) ? ' off' : ''}" style="--c:${color(x.id)}"><button type="button" data-hide="${x.id}" aria-label="Show ${esc(x.name)} in the graph" title="Show or hide it in the graph" aria-pressed="false"><i class="dot"></i></button><button type="button" data-step="${x.id}" aria-pressed="${cs.includes(x.id)}">${esc(x.name)}</button></span>`).join('') + '<button type="button" data-newctx aria-label="New context">+</button>'; $('lens').scrollLeft = at;
-  const g = nb.absolved(); $('ground').innerHTML = `<span>ABSURDOS</span>${'<i></i>'.repeat(Math.min(g.length, 8))}<small>${g.length ? `${g.length} absolved` : ''}</small>`;
 }
 $('lens').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.hide) { hiddenTies.has(d.hide) ? hiddenTies.delete(d.hide) : hiddenTies.add(d.hide); pref.set('hide', [...hiddenTies]); drawTop(); regraph(); }
   else if (d.step) { refit = true; go(() => nb.step(d.step)); } else if ('all' in d || 'loose' in d) { refit = true; whole = 'all' in d; go(() => { const l = nb.c.loc; if (l.peer || l.ctxs[0] !== nb.home) nb.c.go({ peer: null, ctxs: [nb.home] }); }); }
   else askName('New context', '', 'Make it', n => nb.newContext(n.trim().replace(/^>/, '')), 'You can also just write #name in a note.'); };
-$('ground').onclick = () => { commit(); const list = nb.absolved(); dialog(`<h2>ABSURDOS</h2><p>${list.length ? 'These were absolved. Each keeps its ID, and comes back with its ties.' : 'Nothing has been absolved.'}</p>${list.map(x => `<div class="tie"><span style="flex:1">${esc(x.name)} <span class="dim">${x.id}</span></span><button type="button" data-back="${x.id}">Bring back</button></div>`).join('')}<div class="end"><button type="button" data-shut>Close</button></div>`, d => { d.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { if (attempt(() => (nb.restore(b.dataset.back), true))) { d.close(); if (b.dataset.back[0] === 'P') openNote(b.dataset.back); else refresh(); } }); }); };
+function drawGround() {
+  const l = nb.absolved(); $('ground').innerHTML = `<p class="dim" style="margin:0 0 8px">${l.length ? 'These were absolved. Each keeps its ID, and comes back with its ties.' : 'Nothing has been absolved.'}</p>` + l.slice(0, 300).map(x => `<div class="tie"><span style="flex:1">${esc(x.name)} <span class="dim">${x.id}</span></span><button type="button" data-back="${x.id}">Bring back</button></div>`).join('') + (l.length > 300 ? `<p class="dim">and ${l.length - 300} more.</p>` : '');
+}
+$('ground').onclick = e => { const id = e.target.closest('[data-back]')?.dataset.back; if (!id) return; commit(); if (attempt(() => (nb.restore(id), true))) id[0] === 'P' ? openNote(id) : refresh(); };
 const travel = fn => { const was = nb.c.loc.ctxs.join(); commit(); fn(); refit = nb.c.loc.ctxs.join() !== was; refresh(); };
 $('back').onclick = () => travel(() => nb.back()); $('fwd').onclick = () => travel(() => nb.forward());
 $('undo').onclick = () => { commit(); const l = nb.c.undo.at(-1)?.label; nb.undo(); dirty = false; refresh(); if (l) toast(`Undid ${l}.`); };
@@ -313,43 +352,109 @@ function finder() {
       d.querySelector('#hits').innerHTML = s.ctxs.filter(() => q.value.trim()).map(c => `<button type="button" class="link" data-ctx="${c.id}">${dot(c.id)}<b>${esc(c.name)}</b><small>context</small></button>`).join('') + named.slice(0, 40).map(h => noteRow(h.id, h.as !== nb.label(h.id) ? `named ${h.as}` : '')).join('') + s.rest.slice(0, 40).map(h => noteRow(h.id, h.bit)).join('') || '<p class="dim">Nothing found.</p>';
     };
     d.querySelector('#next').onclick = e => { const b = e.target.closest('[data-n]'); if (b) { q.value = b.dataset.n; show(); q.focus(); } };
-    d.querySelector('#hits').onclick = e => { const b = e.target.closest('button'); if (!b) return; d.close(); if (b.dataset.id) openNote(b.dataset.id); else through([b.dataset.ctx]); };
-    q.oninput = show; q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('#hits button')?.click(); } else if (e.key === 'ArrowDown') { e.preventDefault(); d.querySelector('#hits button')?.focus(); } }; show(); q.focus();
+    d.querySelector('#hits').onclick = e => { const b = e.target.closest('button'); if (!b) return; d.close(); if (b.dataset.id) openNote(b.dataset.id, undefined, apart(e)); else through([b.dataset.ctx], apart(e)); };
+    q.oninput = show; q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('#hits button')?.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: apart(e) })); } else if (e.key === 'ArrowDown') { e.preventDefault(); d.querySelector('#hits button')?.focus(); } }; show(); q.focus();
   });
 }
-$('more').onclick = () => { commit(); const top = self === self.top; dialog(`<h2>Your notebook</h2><p>${plural(nb.peers().length, 'note')}, kept in this browser only.</p><div class="row"><button type="button" id="mfile">Import markdown files</button><button type="button" id="mdir">Import a folder or vault</button><button type="button" id="mcopy">Copy a backup</button>${top ? '<button type="button" id="mdown">Download a backup</button>' : ''}<button type="button" id="mback">Restore a backup</button></div><p class="dim">An imported folder becomes a Contained context, with its subfolders as peers.</p><h2 style="margin-top:20px">Start over</h2><div class="row"><button type="button" id="msample">With the sample notes</button><button type="button" id="mempty">With nothing</button></div><div class="end"><button type="button" data-shut>Close</button></div>`, d => {
+$('more').onclick = () => { commit(); dialog(`<h2>Your notebook</h2><p>${plural(nb.peers().length, 'note')}, kept in this browser only.</p><h2 style="margin-top:20px">Save</h2><div class="row"><button type="button" id="mjson">Save as .json</button><button type="button" id="mvault">Save as markdown vault</button><button type="button" id="mcopy">Copy the .json</button></div><p class="dim">The .json keeps everything, to open here again. The vault is a zip of .md files for Obsidian and other editors: contexts become tags and properties, and context rules and absolved notes are left out.</p><h2 style="margin-top:20px">Open</h2><div class="row"><button type="button" id="mback">Open a saved .json</button><button type="button" id="mfile">Import markdown files</button><button type="button" id="mdir">Import a folder or vault</button></div><p class="dim">An imported folder becomes a Contained context, with its subfolders as peers.</p><h2 style="margin-top:20px">Screen</h2><div class="row"><button type="button" id="mpanels">Panels</button></div><h2 style="margin-top:20px">Start over</h2><div class="row"><button type="button" id="msample">With the sample notes</button><button type="button" id="mempty">With nothing</button></div><div class="end"><button type="button" data-shut>Close</button></div>`, d => {
   const on = (i, fn) => { const b = d.querySelector('#' + i); if (b) b.onclick = () => { d.close(); fn(); }; };
   on('mfile', () => $('files').click()); on('mdir', () => $('folder').click()); on('mcopy', () => copy(JSON.stringify(nb.backup())));
-  on('mdown', () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(nb.backup())], { type: 'application/json' })); a.download = `condex-notes-${new Date().toLocaleDateString('sv')}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); });
-  on('mback', () => dialog('<h2>Restore a backup</h2><form><label for="paste">Paste the backup, or choose its file</label><textarea id="paste" rows="5" style="font-family:var(--font-mono)"></textarea><p>It replaces the notes you have now.</p><div class="end"><button type="button" data-shut>Cancel</button><button type="button" id="bfile">Choose a file</button><button class="main">Restore</button></div></form>', d => { d.querySelector('#bfile').onclick = () => { d.close(); $('files').click(); }; d.querySelector('form').onsubmit = e => { e.preventDefault(); if (attempt(() => (useBackup(d.querySelector('textarea').value), true))) d.close(); }; }));
+  on('mjson', () => save('condex-notes', 'json', JSON.stringify(nb.backup()))); on('mvault', () => attempt(() => { save('condex-vault', 'zip', new Blob(Vault.zip(Vault.vault(nb)), { type: 'application/zip' })); }));
+  on('mpanels', arrange); on('mback', () => dialog('<h2>Open a saved .json</h2><form><label for="paste">Choose the file, or paste what is in it</label><textarea id="paste" rows="5" style="font-family:var(--font-mono)"></textarea><p>It replaces the notes you have now.</p><div class="end"><button type="button" data-shut>Cancel</button><button type="button" id="bfile">Choose a file</button><button class="main">Open</button></div></form>', d => { d.querySelector('#bfile').onclick = () => { d.close(); $('files').click(); }; d.querySelector('form').onsubmit = e => { e.preventDefault(); if (attempt(() => (useBackup(d.querySelector('textarea').value), true))) d.close(); }; }));
   const over = (make, t) => confirmBox('Start over?', `All ${plural(nb.peers().length, 'note')} here will be replaced, and this can’t be undone. ${t}`, 'Start over', () => { swap(make()); });
   on('msample', () => over(Notebook.sample, 'You will get the sample notes back.')); on('mempty', () => over(() => new Notebook(), 'You will get an empty notebook.'));
 }); };
-function swap(m) { nb = m; dirty = false; shown = null; pos = {}; nodes = new Map(); refit = true; refresh(); }
-function useBackup(t) { let d; try { d = JSON.parse(t); } catch { nb.fail('That isn’t a Condex notes backup.'); } swap(Notebook.check(d)); toast('Restored.'); }
+function swap(m) { const gone = tabs.filter(t => t !== cur); tabs = [cur]; nb = m; dirty = whole = false; shown = drawn = null; cur.y = 0; pos = {}; nodes = new Map(); for (const t of gone) ws.drop(t.id, cur.id); refit = true; refresh(); }
+function useBackup(t) { let d; try { d = JSON.parse(t); } catch { nb.fail('That isn’t a .json saved from Condex notes.'); } swap(Notebook.check(d)); toast('Opened.'); }
 async function bring(list) {
   const fs = [...list]; if (!fs.length) return; commit();
-  try { if (fs.length === 1 && /\.json$/i.test(fs[0].name)) { const t = await fs[0].text(); Notebook.check(JSON.parse(t)); return confirmBox('Restore this backup?', 'It replaces the notes you have now.', 'Restore', () => attempt(() => useBackup(t))); }
+  try { if (fs.length === 1 && /\.json$/i.test(fs[0].name)) { const t = await fs[0].text(); Notebook.check(JSON.parse(t)); return confirmBox('Open these notes?', 'They replace the notes you have now.', 'Open', () => attempt(() => useBackup(t))); }
     const files = await Promise.all(fs.filter(f => /\.(md|markdown|txt)$/i.test(f.name)).map(async f => ({ path: f.webkitRelativePath || f.name, text: await f.text() }))), r = nb.bring(files); if (r.ctx) nb.through([r.ctx]); refit = true; refresh(); toast(`Imported ${plural(r.notes, 'note')}${r.folders ? ` and ${plural(r.folders, 'folder')} into >${nb.label(r.ctx)}` : ''}.`, 5000);
-  } catch (e) { toast(e instanceof SyntaxError ? 'That isn’t a Condex notes backup.' : e.message, 6000); }
+  } catch (e) { toast(e instanceof SyntaxError ? 'That isn’t a .json saved from Condex notes.' : e.message, 6000); }
 }
 for (const i of ['files', 'folder']) $(i).onchange = e => { const l = [...e.target.files]; e.target.value = ''; bring(l); };
 document.ondragover = e => e.preventDefault(); document.ondrop = e => { if (e.dataTransfer.files.length) { e.preventDefault(); bring(e.dataTransfer.files); } };
-const tabs = () => { const n = document.body.classList.contains('note'); $('tmap').setAttribute('aria-pressed', !n); $('tnote').setAttribute('aria-pressed', n); $('tnote').textContent = here() ? 'Note' : 'List'; };
-$('tmap').onclick = () => { commit(); document.body.classList.remove('note'); refresh(); }; $('tnote').onclick = () => { document.body.classList.add('note'); refresh(); };
+
+// ---------- panels ----------
+// Each open tab is its own travel: a place, with its own back and forward. The notebook follows the current one, and so do the
+// graph, the list and the ties. The editor (#pane) sits in the current tab. Other tabs in view show their note as it is, and a click makes one current.
+let tabs = [], cur = null;
+function makeTab(id, { loc, trail = [], ahead = [], editing: ed = editing }) {
+  const t = { id, loc: JSON.parse(JSON.stringify(loc)), trail, ahead, editing: ed, whole: false, y: 0, el: document.createElement('section') }; t.el.className = 'notetab';
+  t.el.addEventListener('click', e => { if (t !== cur) { e.stopPropagation(); wakeTab(t, e); } }, true);
+  t.el.addEventListener('auxclick', e => { if (t !== cur) { e.stopPropagation(); if (e.button === 1 && e.target.closest('[data-id],[data-ctx]')) wakeTab(t, e); } }, true);
+  t.el.addEventListener('keydown', e => { if (t !== cur && e.key === 'Enter' && e.target.matches('a[tabindex]')) { e.stopPropagation(); wakeTab(t, e); } }, true);
+  return t;
+}
+const place = t => Object.assign(nb.c, { loc: t.loc, trail: t.trail, ahead: t.ahead });
+const park = () => Object.assign(cur, { loc: nb.c.loc, trail: nb.c.trail, ahead: nb.c.ahead, whole, editing });
+const marks = () => { for (const t of tabs) { const s = t.el.querySelector('.nscroll,#scroll'); if (s && s.offsetParent) t.y = s.scrollTop; } }; // hidden elements forget how far they were scrolled
+const unmark = () => { for (const t of tabs) { const s = t.el.querySelector('.nscroll,#scroll'); if (s && s.offsetParent) s.scrollTop = t.y; } };
+function turnTab(t, quiet) { // makes a tab the current one
+  if (t === cur) return; commit(); marks(); park(); const was = nb.c.loc.ctxs.join() + whole; cur = t; place(t); nb.c.fixLoc(); whole = t.whole; editing = t.editing; shown = null; t.el.replaceChildren($('pane'));
+  if (nb.c.loc.ctxs.join() + whole !== was) refit = true; if (!quiet) refresh();
+}
+function wakeTab(t, e) { // a click in a tab beside the current one: turn to it, then do what the click was for
+  const links = 'a[tabindex],[data-line]', hit = e.target.closest(links + ',[data-act],.ntitle'), i = [...t.el.querySelectorAll(links)].indexOf(hit), area = e.target.closest('textarea'), caret = area && area.selectionStart;
+  if (!hit && !area && String(getSelection())) return; // selecting words to copy
+  turnTab(t); if (area) { $('text').focus({ preventScroll: true }); $('text').setSelectionRange(caret, caret); } if (!hit) return;
+  if (hit.matches('.ntitle')) return $('title').focus(); if (hit.dataset.act) return $(hit.dataset.act).click();
+  const now = $('read').querySelectorAll(links)[i]; if (now) now.dispatchEvent(new MouseEvent(e.button === 1 ? 'auxclick' : 'click', { bubbles: true, cancelable: true, button: e.button || 0, ctrlKey: e.ctrlKey, metaKey: e.metaKey }));
+}
+function addTab(loc) { // beside the current one, and turned to. It starts its own travel, so there is nothing to go back to
+  commit(); let n = 2; while (tabs.some(t => t.id === 'note' + n)) n++; const t = makeTab('note' + n, { loc }); tabs.splice(tabs.indexOf(cur) + 1, 0, t);
+  if (!ws.on(cur.id)) ws.show(cur.id, ...tabs.filter(o => o !== t).map(o => o.id)); ws.add(t.id, { name: 'New tab', el: t.el, tab: true }, cur.id); turnTab(t, true);
+}
+function closeTab(id) {
+  const t = tabs.find(t => t.id === id); commit(); if (tabs.length === 1) return ws.hide(id); // the last one only hides
+  const next = tabs.find(o => o.id === ws.mate(id)) || tabs.find(o => o !== t && ws.shown(o.id)) || tabs.find(o => o !== t);
+  if (t === cur) turnTab(next, true); tabs = tabs.filter(o => o !== t); ws.drop(id, next.id); refresh();
+}
+const tabName = ({ peer, ctxs }) => peer ? nb.label(peer) : ctxs.map(c => '>' + nb.label(c)).join(', ');
+function drawAside() { // the tabs that aren't current, their names, and what is remembered of them
+  park(); marks(); for (const t of tabs) if (t !== cur) { place(t); nb.c.fixLoc(); Object.assign(t, { loc: nb.c.loc, trail: nb.c.trail, ahead: nb.c.ahead }); } place(cur);
+  for (const t of tabs) {
+    ws.name(t.id, tabName(t.loc)); if (t === cur || !ws.shown(t.id)) continue; const id = t.loc.peer;
+    t.el.innerHTML = id ? `<div class="nbar"><input class="ntitle" readonly tabindex="-1" aria-label="Title" value="${esc(nb.c.names(id)[0] || '')}" placeholder="${id}"><button type="button" data-act="mode">${t.editing ? 'Read' : 'Edit'}</button><button type="button" data-act="shut" aria-label="Close note">${X}</button></div><div class="nscroll">${warnHtml(id)}${t.editing ? '<textarea class="ntext" readonly tabindex="-1" aria-label="Markdown"></textarea>' : `<article class="nread">${readHtml(id)}</article>`}</div>` : '<p class="none">No note is open here. Click to use this tab.</p>';
+    const a = t.el.querySelector('.ntext'); if (a) { a.value = nb.text(id); a.style.height = a.scrollHeight + 4 + 'px'; }
+  }
+  unmark(); markTabs(); pref.set('tabs', { cur: tabs.indexOf(cur), tabs: tabs.map(({ id, loc, trail, ahead, editing }) => ({ id, loc, trail: trail.slice(-50), ahead: ahead.slice(-50), editing })) });
+}
+const markTabs = () => { for (const t of tabs) document.querySelector(`[data-panel="${t.id}"]`)?.parentNode.classList.toggle('aside', t !== cur); };
+try { const m = pref.get('tabs', null); if (new Set(m.tabs.map(t => t.id)).size === m.tabs.length && m.tabs.every(t => /^note\d*$/.test(t.id) && Array.isArray(t.loc.ctxs) && Array.isArray(t.trail) && Array.isArray(t.ahead))) { tabs = m.tabs.map(t => makeTab(t.id, t)); cur = tabs[m.cur] || tabs[0]; } } catch {}
+if (!cur) tabs = [cur = makeTab('note', nb.c)]; place(cur); nb.c.fixLoc(); editing = cur.editing; $('list').after(...tabs.map(t => t.el)); cur.el.append($('pane'));
+
+const PANELS = { contexts: ['Contexts', 'lens'], graph: ['Graph', 'map'], list: ['List', 'list'], note: ['Note'], ties: ['Ties', 'about'], absurdos: ['ABSURDOS', 'ground'], console: ['Console', 'con'] }, KINDS = Object.keys(PANELS);
+const panelIds = () => KINDS.flatMap(k => k === 'note' ? tabs.map(t => t.id) : k), isTab = id => tabs.some(t => t.id === id), panelName = id => isTab(id) ? `Note: ${tabName(tabs.find(t => t.id === id).loc)}` : PANELS[id][0];
+const leaf = (...l) => ({ tabs: l, at: l[0] });
+const firstLayout = () => new Panels.Layout({ dir: 'row', sizes: [1.2, 1], kids: [{ dir: 'col', sizes: [.24, 1, .4], kids: [leaf('contexts'), leaf('graph'), leaf('console')] }, { dir: 'col', sizes: [1.7, 1], kids: [{ ...leaf(...tabs.map(t => t.id), 'list'), at: cur.id }, leaf('ties', 'absurdos')] }] }, ['console']);
+const ws = Panels.dock($('work'), Object.fromEntries(panelIds().map(id => [id, isTab(id) ? { name: 'Note', el: tabs.find(t => t.id === id).el, tab: true } : { name: PANELS[id][0], el: $(PANELS[id][1]) }])), Panels.Layout.load(pref.get('layout', null), firstLayout(), panelIds()), {
+  narrow: '(max-width:760px)', strip: 'contexts', strips: ['graph', 'list'], onsave: l => pref.set('layout', l), before: marks,
+  onlayout() { closePop(); for (const b of $('ribbon').querySelectorAll('[data-p]')) b.setAttribute('aria-pressed', b.dataset.p === 'note' ? tabs.some(t => ws.shown(t.id)) : ws.shown(b.dataset.p)); if (stale) regraph(); else wake(); unmark(); drawAside(); },
+  onpick(id) { const t = tabs.find(t => t.id === id); if (t) turnTab(t); }, onclose: closeTab, onmore(id) { const t = tabs.find(t => t.id === id); turnTab(t, true); addTab({ peer: null, ctxs: [nb.home] }); refresh(); },
+});
+$('ribbon').innerHTML = KINDS.map(id => `<button type="button" data-p="${id}" aria-label="${PANELS[id][0]} panel" title="Show or hide ${PANELS[id][0]}">${id === 'absurdos' ? '<span class="glyph">∀∃</span>' : `<svg class="i"><use href="#s-${id}"/></svg>`}</button>`).join('') + '<button type="button" id="arrange" aria-label="Arrange panels" title="Arrange panels"><svg class="i"><use href="#s-panels"/></svg></button>';
+$('ribbon').onclick = e => { const b = e.target.closest('button'); if (!b) return; commit(); if (b.id === 'arrange') return arrange(); const p = b.dataset.p, all = tabs.map(t => t.id); if (p !== 'note') ws.toggle(p); else if (all.some(ws.shown)) ws.hide(...all); else ws.show(cur.id, ...all); if (p === 'console' && ws.shown('console')) $('cin').focus(); };
+function arrange() { // everything dragging does, without dragging
+  const small = ws.narrow(), IDS = panelIds(), sides = [['left', 'the left side'], ['right', 'the right side'], ['top', 'the top'], ['bottom', 'the bottom']];
+  dialog(`<h2>Panels</h2>${IDS.map(id => `<div class="row" style="padding:4px 0"><label class="rule" style="flex:1 1 130px"><input type="checkbox" data-on="${id}"${ws.on(id) ? ' checked' : ''}><span>${esc(panelName(id))}</span></label>${small ? '' : `<select data-move="${id}" aria-label="Move ${esc(panelName(id))}" style="flex:1 1 200px;width:auto"><option value="">Move to…</option>${sides.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}${IDS.filter(o => o !== id).map(o => `<option value="=${o}">a tab with ${esc(panelName(o))}</option>`).join('')}</select>`}</div>`).join('')}<p class="dim">${small ? 'On a wider screen you can also move and resize panels.' : 'You can also drag a panel by its tab, and drag the lines between panels. Ctrl+click or Cmd+click a note to open it in its own tab.'}</p><div class="end"><button type="button" id="areset">Reset the layout</button><button type="button" class="main" data-shut>Done</button></div>`, d => {
+    d.onchange = e => { const { on, move } = e.target.dataset, v = e.target.value; if (on) { if (e.target.checked) ws.show(on); else if (isTab(on)) { closeTab(on); arrange(); } else ws.hide(on); } else if (move && v) { v[0] === '=' ? ws.stack(move, v.slice(1)) : ws.move(move, v); arrange(); } };
+    d.querySelector('#areset').onclick = () => { ws.reset(firstLayout()); arrange(); };
+  });
+}
 
 // ---------- console ----------
 const hist = []; let hat = 0;
-$('conb').onclick = () => { const c = $('con'); c.hidden = !c.hidden; $('conb').setAttribute('aria-expanded', !c.hidden); $('conb').setAttribute('aria-pressed', !c.hidden); if (!c.hidden) $('cin').focus(); };
 $('cform').onsubmit = e => { e.preventDefault(); const i = $('cin'), v = i.value, o = $('cout'); if (!v.trim()) return; i.value = ''; hist.push(v); hat = hist.length; commit();
   const say = segs => { const p = document.createElement('div'); for (const [t, k] of segs) { const s = document.createElement('span'); s.textContent = t; if (k) s.className = k; p.append(s); } o.append(p); };
   say([['$ ' + v, 'dim']]); const r = nb.run(v); if (r.clear) o.textContent = ''; r.lines.forEach(say); while (o.childElementCount > 400) o.firstChild.remove(); refresh(); o.scrollTop = o.scrollHeight; };
 $('cin').onkeydown = e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); hat = Math.max(0, Math.min(hist.length, hat + (e.key === 'ArrowUp' ? -1 : 1))); e.target.value = hist[hat] || ''; } };
 
 // ---------- the graph ----------
-const cv = $('cv'), g2 = cv.getContext('2d'); let W = 0, H = 0, view = { x: 0, y: 0, k: 1 }, nodes = new Map(), lines = [], groups = [], heat = 0, refit = true, hover = null, near = false, depth = 1, tying = false, drag = null, raf = 0, treeOf = null;
+const cv = $('cv'), g2 = cv.getContext('2d'); let W = 0, H = 0, view = { x: 0, y: 0, k: 1 }, nodes = new Map(), lines = [], groups = [], heat = 0, refit = true, stale = false, hover = null, near = false, depth = 1, tying = false, drag = null, raf = 0, treeOf = null;
 const seeded = s => { let h = 7; for (const c of s) h = h * 31 + c.charCodeAt(0) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 function regraph() {
+  if (!ws.shown('graph')) { stale = true; return; } stale = false; // drawn when it's back in view
   const me = here(), loose = looseView() && !(near && me) ? nb.loose() : null, g = nb.graph(near && me ? me : null, depth, loose && me && !loose.includes(me) ? [...loose, me] : loose), cs = nb.c.loc.ctxs, had = nodes, deg = {}; nodes = new Map();
   const vis = t => !hiddenTies.has(t.ctx), focus = t => g.home || (near && me) || cs.includes(t.ctx);
   const ls = g.lines.filter(vis); for (const t of ls) { deg[t.a] = (deg[t.a] || 0) + 1; deg[t.b] = (deg[t.b] || 0) + 1; }
@@ -375,7 +480,7 @@ function step(h) {
   for (const n of ns) { n.vx -= n.x * .004 * h; if (treeOf && n.deep !== undefined) n.vy += ((n.deep - 1) * 125 - n.y) * .2 * h; else n.vy -= n.y * .006 * h; n.vx *= .8; n.vy *= treeOf ? .6 : .8; if (drag && drag.node === n) { n.vx = n.vy = 0; continue; } n.x += n.vx; n.y += n.vy; }
 }
 function fit() { if (!nodes.size || !W || !H) return; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const n of nodes.values()) { a = Math.min(a, n.x); b = Math.min(b, n.y); c = Math.max(c, n.x); d = Math.max(d, n.y); } const k = Math.min(1.5, Math.max(.12, Math.min((W - 130) / Math.max(1, c - a), (H - 170) / Math.max(1, d - b)))); view = { k, x: W / 2 - (a + c) / 2 * k, y: (H + 30) / 2 - (b + d) / 2 * k }; }
-function wake() { if (!raf) raf = requestAnimationFrame(frame); }
+function wake() { if (!raf && ws.shown('graph')) raf = requestAnimationFrame(frame); }
 function frame() { raf = 0; if (heat > .01) { step(heat); heat *= .97; for (const n of nodes.values()) if (!n.ghost) pos[n.id] = [Math.round(n.x), Math.round(n.y)]; } draw(); if (heat > .01) wake(); }
 function hull(ps) { ps.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const half = l => { const o = []; for (const p of l) { while (o.length > 1 && (o.at(-1)[0] - o.at(-2)[0]) * (p[1] - o.at(-2)[1]) - (o.at(-1)[1] - o.at(-2)[1]) * (p[0] - o.at(-2)[0]) <= 0) o.pop(); o.push(p); } o.pop(); return o; }; return [...half(ps), ...half([...ps].reverse())]; }
 function draw() {
@@ -417,8 +522,9 @@ cv.onpointerup = cv.onpointercancel = e => {
   const d = drag, [x, y] = at(e); fingers.delete(e.pointerId); drag = null; if (!d) return; if (e.pointerType !== 'mouse') hover = null;
   if (d.tie && d.moved) { hover = null; const o = hit(x, y, 16); wake(); if (o && o !== d.node && !o.ghost && e.type === 'pointerup') tieBox(d.node.id, o.id); return; }
   if (d.moved) { keep(); return wake(); } if (e.type !== 'pointerup') return;
-  if (d.node) { if (d.node.ghost) makeNote(d.node.ghost); else openNote(d.node.id); } else { const g = onTag(x, y); if (g) through([g.c]); }
+  if (d.node) { if (d.node.ghost) makeNote(d.node.ghost, apart(e)); else openNote(d.node.id, undefined, apart(e)); } else { const g = onTag(x, y); if (g) through([g.c], apart(e)); }
 };
+cv.onmousedown = e => { if (e.button === 1) e.preventDefault(); }; cv.onauxclick = e => { const n = e.button === 1 && hit(...at(e)); if (n && !n.ghost) openNote(n.id, undefined, true); };
 cv.onpointerleave = () => { if (hover && !drag) { hover = null; wake(); } };
 cv.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = at(e); zoom(Math.exp(-e.deltaY * (e.deltaMode ? .05 : e.ctrlKey ? .01 : .0016)), x, y); }, { passive: false });
 $('fit').onclick = () => { fit(); wake(); };
@@ -428,12 +534,12 @@ $('tie').onclick = e => { tying = !tying; e.currentTarget.setAttribute('aria-pre
 const ro = new ResizeObserver(() => { const w = cv.clientWidth, h = cv.clientHeight, first = !W; if (!w || !h) return; const dpr = devicePixelRatio || 1; view.x += first ? 0 : (w - W) / 2; view.y += first ? 0 : (h - H) / 2; W = w; H = h; cv.width = w * dpr; cv.height = h * dpr; if (first) fit(); draw(); }); ro.observe(cv);
 const ro2 = new ResizeObserver(() => { if (!$('text').hidden) grow(); }); ro2.observe($('scroll'));
 
-function refresh() { if (near && !here()) { near = false; $('near').setAttribute('aria-pressed', false); $('depth').hidden = true; } drawTop(); drawNote(); regraph(); tabs(); keep(); }
+function refresh() { if (near && !here()) { near = false; $('near').setAttribute('aria-pressed', false); $('depth').hidden = true; } drawTop(); drawNote(); regraph(); drawGround(); drawAside(); keep(); }
 document.addEventListener('keydown', e => { const m = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(); if (m && (k === 'k' || k === 'o') && !e.shiftKey) { e.preventDefault(); finder(); } else if (m && k === 'e' && here()) { e.preventDefault(); $('mode').click(); } else if (e.altKey && !m && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.matches('input,textarea')) { e.preventDefault(); $(e.key === 'ArrowLeft' ? 'back' : 'fwd').click(); } });
-refresh(); if (lost) toast('Your saved notes couldn’t be read, so this is the sample. The old data is kept in this browser.', 9000);
+ws.draw(); refresh(); if (lost) toast('Your saved notes couldn’t be read, so this is the sample. The old data is kept in this browser.', 9000);
 const retheme = () => { inks.clear(); regraph(); };
 matchMedia('(prefers-color-scheme:light)').addEventListener('change', retheme); const mo = new MutationObserver(retheme); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-self.condexNotes = () => ({ nb, nodes, view }); // for the tests and the curious
+self.condexNotes = () => ({ nb, nodes, view, tabs, cur }); // for the tests and the curious
 })();
 </script>
 </body>
