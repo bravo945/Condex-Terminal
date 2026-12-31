@@ -451,7 +451,7 @@ $('cform').onsubmit = e => { e.preventDefault(); const i = $('cin'), v = i.value
 $('cin').onkeydown = e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); hat = Math.max(0, Math.min(hist.length, hat + (e.key === 'ArrowUp' ? -1 : 1))); e.target.value = hist[hat] || ''; } };
 
 // ---------- the graph ----------
-const cv = $('cv'), g2 = cv.getContext('2d'); let W = 0, H = 0, view = { x: 0, y: 0, k: 1 }, nodes = new Map(), lines = [], groups = [], heat = 0, refit = true, stale = false, hover = null, near = false, depth = 1, tying = false, drag = null, raf = 0, treeOf = null, keepFit = false; // keepFit: the view follows the graph while it settles, until someone moves it
+const cv = $('cv'), g2 = cv.getContext('2d'); let W = 0, H = 0, view = { x: 0, y: 0, k: 1 }, nodes = new Map(), lines = [], groups = [], heat = 0, refit = true, stale = false, hover = null, near = false, depth = 1, tying = false, drag = null, raf = 0, treeOf = null, shape = '', keepFit = false; // keepFit: the view follows the graph while it settles, until someone moves it
 const seeded = s => { let h = 7; for (const c of s) h = h * 31 + c.charCodeAt(0) >>> 0; h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); h ^= h >>> 16; h = Math.imul(h, 0x45d9f3b); return ((h ^ h >>> 16) >>> 0) / 4294967296; };
 function regraph() {
   if (!ws.shown('graph')) { stale = true; return; } stale = false; // drawn when it's back in view
@@ -464,22 +464,27 @@ function regraph() {
   lines = []; const by = {}; for (const t of ls) if (t.a !== t.b) { const k = [t.a, t.b].sort().join(); (by[k] = by[k] || []).push(t); }
   for (const l of Object.values(by)) l.forEach((t, i) => lines.push({ a: nodes.get(t.a), b: nodes.get(t.b), c: ink(color(t.ctx)), arrow: nb.c.has(t.ctx, 'Directed'), off: (i - (l.length - 1) / 2) * (t.a < t.b ? 1 : -1), dim: !focus(t), name: nb.label(t.ctx) }));
   for (const x of g.ghosts.slice(0, 200)) { const k = '?' + x.name.toLowerCase(), from = [...x.from]; nodes.set(k, { id: k, ghost: x.name, name: x.name, r: 8, rim: [], ...place(k, from[0]) }); for (const f of from) lines.push({ a: nodes.get(f), b: nodes.get(k), c: ink('--text-muted'), ghost: true, off: 0 }); }
-  // A note with many ties would be crushed by all of them pulling at once, so each pulls less
-  const pulls = new Map(); for (const l of lines) for (const n of [l.a, l.b]) pulls.set(n, (pulls.get(n) || 0) + 1); for (const l of lines) l.pull = Math.min(1, 5 / Math.min(pulls.get(l.a), pulls.get(l.b)));
+  // A note with many ties would be crushed by all of them pulling at once, so each pulls less.
+  // Where both ends have many, as in a tight community, the tie is longer too, to make room for everyone in between
+  const pulls = new Map(); for (const l of lines) for (const n of [l.a, l.b]) pulls.set(n, (pulls.get(n) || 0) + 1); for (const l of lines) { const n = Math.min(pulls.get(l.a), pulls.get(l.b)); l.pull = Math.min(1, 5 / n); l.len = 65 + l.a.r + l.b.r + 70 * Math.sqrt(Math.max(0, n - 2)); }
   groups = [...g.groups].filter(([c]) => vis({ ctx: c }) && c !== nb.linksCtx && !cs.includes(c)).map(([c, m]) => ({ c, name: nb.label(c), color: ink(color(c)), m: m.map(id => nodes.get(id)) }));
+  for (const x of groups) x.room = Math.sqrt(x.m.reduce((a, n) => a + (n.r + 42) ** 2, 0)); // about the radius its notes need side by side
   treeOf = null; if (!near && cs.length === 1 && nb.c.has(cs[0], 'Contained')) { const d = nb.depths(cs[0], g.ids); treeOf = cs[0]; for (const [id, k] of d) if (nodes.has(id)) nodes.get(id).deep = k; }
   $('near').disabled = !me; $('hint').textContent = !nodes.size ? '' : tying ? 'Drag from one note to another to tie them.' : loose ? `${plural(loose.length, 'note')} without a context, ${nb.peers().length.toLocaleString()} in all` : `${plural(g.ids.length, 'note')}, ${plural(ls.length, 'tie')}`;
-  const same = had.size === nodes.size && [...nodes.keys()].every(k => had.has(k)); heat = Math.max(heat, same ? .25 : had.size ? .7 : 1);
+  // Nothing moves unless something the layout depends on changed, and a small change only stirs it a little
+  const was = shape, fresh = [...nodes.keys()].filter(k => !had.has(k)).length + [...had.keys()].filter(k => !nodes.has(k)).length; shape = [...nodes.values()].map(n => n.id + n.r.toFixed(1)).sort().join() + lines.map(l => l.a.id + l.b.id + l.dim).sort().join() + groups.map(x => x.c + x.m.length).join() + treeOf;
+  if (shape !== was) heat = Math.max(heat, !had.size ? 1 : fresh > nodes.size / 4 ? .7 : fresh ? .3 : .15);
   if (refit || !had.size || still.matches) { for (let i = 0, n = nodes.size > 600 ? 40 : 220; i < n; i++) step(1 - i / n * .8); heat = still.matches ? 0 : .15; if (refit) { fit(); refit = false; keepFit = true; } }
   wake();
 }
 function step(h) {
-  const ns = [...nodes.values()], cell = 260, grid = new Map(), many = ns.length > 250;
-  for (const n of ns) { const k = Math.floor(n.x / cell) + ',' + Math.floor(n.y / cell); let l = grid.get(k); if (!l) grid.set(k, l = []); l.push(n); }
-  for (const n of ns) { const cx = Math.floor(n.x / cell), cy = Math.floor(n.y / cell); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const o of grid.get(cx + i + ',' + (cy + j)) || []) { if (o === n) continue; let dx = n.x - o.x, dy = n.y - o.y, d2 = dx * dx + dy * dy; if (d2 > cell * cell) continue; if (d2 < 1) { const s = n.id < o.id ? 1 : -1; dx = s; dy = s * .4; d2 = 1; } const d = Math.sqrt(d2), over = n.r + o.r + 14 - d, f = Math.min(9, 5200 / d2) * h / d * (many ? .7 : 1); n.vx += dx * f; n.vy += dy * f; if (over > 0 && !(drag && drag.node === n)) { n.x += dx / d * over * .45; n.y += dy / d * over * .45; } } }
-  for (const l of lines) { const dx = l.b.x - l.a.x, dy = l.b.y - l.a.y, d = Math.hypot(dx, dy) || 1, f = (d - 75 - l.a.r - l.b.r) / d * .035 * h * (l.dim ? .3 : 1) * l.pull; l.a.vx += dx * f; l.a.vy += dy * f; l.b.vx -= dx * f; l.b.vy -= dy * f; }
-  for (const g of groups) { let x = 0, y = 0; for (const n of g.m) { x += n.x; y += n.y; } x /= g.m.length; y /= g.m.length; for (const n of g.m) { n.vx += (x - n.x) * .012 * h; n.vy += (y - n.y) * .012 * h; } }
-  for (const n of ns) { n.vx -= n.x * .004 * h; if (treeOf && n.deep !== undefined) n.vy += ((n.deep - 1) * 125 - n.y) * .2 * h; else n.vy -= n.y * .006 * h; n.vx *= .8; n.vy *= treeOf ? .6 : .8; if (drag && drag.node === n) { n.vx = n.vy = 0; continue; } n.x += n.vx; n.y += n.vy; }
+  const ns = [...nodes.values()], cell = 260, firm = Math.min(1, h * 5), calm = h * Math.min(1, 60 / ns.length), // a big graph is drawn to the middle more gently
+    grid = new Map(), many = ns.length > 250;
+  for (const n of ns) { n.px = n.py = n.hits = 0; const k = Math.floor(n.x / cell) + ',' + Math.floor(n.y / cell); let l = grid.get(k); if (!l) grid.set(k, l = []); l.push(n); }
+  for (const n of ns) { const cx = Math.floor(n.x / cell), cy = Math.floor(n.y / cell); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const o of grid.get(cx + i + ',' + (cy + j)) || []) { if (o === n) continue; let dx = n.x - o.x, dy = n.y - o.y, d2 = dx * dx + dy * dy; if (d2 > cell * cell) continue; if (d2 < 1) { const s = n.id < o.id ? 1 : -1; dx = s; dy = s * .4; d2 = 1; } const d = Math.sqrt(d2), over = n.r + o.r + 14 - d, f = Math.min(9, 5200 / d2) * h / d * (many ? .7 : 1); n.vx += dx * f; n.vy += dy * f; if (over > 0) { n.px += dx / d * over; n.py += dy / d * over; n.hits++; } } }
+  for (const l of lines) { const dx = l.b.x - l.a.x, dy = l.b.y - l.a.y, d = Math.hypot(dx, dy) || 1, f = (d - l.len) / d * .035 * h * (l.dim ? .3 : 1) * l.pull; l.a.vx += dx * f; l.a.vy += dy * f; l.b.vx -= dx * f; l.b.vy -= dy * f; }
+  for (const g of groups) { let x = 0, y = 0; for (const n of g.m) { x += n.x; y += n.y; } x /= g.m.length; y /= g.m.length; for (const n of g.m) { const dx = x - n.x, dy = y - n.y, d = Math.hypot(dx, dy) || 1, f = Math.max(0, d - g.room) / d * .03 * h; n.vx += dx * f; n.vy += dy * f; } }
+  for (const n of ns) { n.vx -= n.x * .004 * calm; if (treeOf && n.deep !== undefined) n.vy += ((n.deep - 1) * 125 - n.y) * .2 * h; else n.vy -= n.y * .006 * calm; n.vx *= .8; n.vy *= treeOf ? .6 : .8; if (drag && drag.node === n) { n.vx = n.vy = 0; continue; } const push = n.hits ? .7 * firm / Math.sqrt(n.hits) : 0; n.x += n.vx + n.px * push; n.y += n.vy + n.py * push; }
 }
 function fit() { if (!nodes.size || !W || !H) return; let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (const n of nodes.values()) { a = Math.min(a, n.x); b = Math.min(b, n.y); c = Math.max(c, n.x); d = Math.max(d, n.y); } const k = Math.min(1.5, Math.max(.12, Math.min((W - 130) / Math.max(1, c - a), (H - 170) / Math.max(1, d - b)))); view = { k, x: W / 2 - (a + c) / 2 * k, y: (H + 30) / 2 - (b + d) / 2 * k }; }
 function wake() { if (!raf && ws.shown('graph')) raf = requestAnimationFrame(frame); }
@@ -516,7 +521,7 @@ cv.onpointerdown = e => { if (e.button) return; try { cv.setPointerCapture(e.poi
 cv.onpointermove = e => {
   const [x, y] = at(e), was = fingers.get(e.pointerId);
   if (was && fingers.size === 2) { const o = [...fingers].find(f => f[0] !== e.pointerId)[1], a = Math.hypot(was[0] - o[0], was[1] - o[1]) || 1, b = Math.hypot(x - o[0], y - o[1]) || 1; view.x += (x - was[0]) / 2; view.y += (y - was[1]) / 2; zoom(b / a, (x + o[0]) / 2, (y + o[1]) / 2); fingers.set(e.pointerId, [x, y]); return; }
-  if (drag) { if (!drag.moved && Math.hypot(x - drag.sx, y - drag.sy) < 5) return; drag.moved = true; keepFit = false; if (drag.tie) { hover = (hit(x, y) || drag.node).id; } else if (drag.node) { drag.node.x = (x - view.x) / view.k; drag.node.y = (y - view.y) / view.k; if (!still.matches) heat = Math.max(heat, .35); pos[drag.node.id] = [Math.round(drag.node.x), Math.round(drag.node.y)]; } else { view.x += x - drag.x; view.y += y - drag.y; } drag.x = x; drag.y = y; return wake(); }
+  if (drag) { if (!drag.moved && Math.hypot(x - drag.sx, y - drag.sy) < 5) return; drag.moved = true; keepFit = false; if (drag.tie) { hover = (hit(x, y) || drag.node).id; } else if (drag.node) { drag.node.x = (x - view.x) / view.k; drag.node.y = (y - view.y) / view.k; if (!still.matches) heat = Math.max(heat, .2); pos[drag.node.id] = [Math.round(drag.node.x), Math.round(drag.node.y)]; } else { view.x += x - drag.x; view.y += y - drag.y; } drag.x = x; drag.y = y; return wake(); }
   if (e.pointerType === 'mouse') { const n = hit(x, y), id = n ? n.id : null; cv.classList.toggle('on', !!n || !!onTag(x, y)); if (id !== hover) { hover = id; wake(); } }
 };
 const onTag = (x, y) => groups.find(g => g.tag && Math.abs(x - g.tag[0]) < g.tag[2] && y < g.tag[1] + 8 && y > g.tag[1] - 20);
