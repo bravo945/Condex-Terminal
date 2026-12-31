@@ -15,7 +15,10 @@ class Layout {
         return { dir: n.dir, kids: n.kids.map(ok), sizes: n.kids.map((_, i) => n.sizes[i] > 0 && isFinite(n.sizes[i]) ? n.sizes[i] : 1) };
       };
       const tree = ok(saved.root); if (!seen.size) return l; const m = new Layout(tree, saved.off.filter(i => ids.includes(i)));
-      for (const i of ids) if (!seen.has(i)) { m.edge(i, 'right'); if (first.off.includes(i)) m.off.add(i); } // a panel added since
+      for (const i of ids) if (!seen.has(i)) { // a panel added since goes behind a neighbour from the first layout, or along the right side
+        const by = l.leaf(i)?.tabs.find(t => seen.has(t)), at = by && m.leaf(by).at; if (by) { m.stack(i, by); m.leaf(by).at = at; } else m.edge(i, 'right');
+        seen.add(i); if (first.off.includes(i)) m.off.add(i);
+      }
       return m;
     } catch { return l; }
   }
@@ -54,10 +57,11 @@ class Layout {
   }
 }
 
-// panels: { id: { name, el } }. opts: narrow (a media query), strip (the panel that sits on top of others when narrow),
-// strips (which others those are), onlayout() after every redraw, onsave(layout).
+// panels: { id: { name, el, tab } }. A panel with `tab` is one of several of its kind: it can be closed for good, and has a + beside it.
+// opts: narrow (a media query), strip (the panel that sits on top of others when narrow), strips (which others those are),
+// before() and onlayout() around every redraw, onsave(layout), onpick(id) when a tab is chosen, onclose(id) and onmore(id) for the tabs.
 function dock(box, panels, layout, opts) {
-  const ids = Object.keys(panels), mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; };
+  const ids = () => Object.keys(panels), mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; if (tag === 'button') e.type = 'button'; return e; };
   const store = mk('div'); store.hidden = true; box.after(store); const nav = mk('nav', 'panelnav'); store.after(nav);
   const shade = mk('div', 'dropshade'), tag = mk('div', 'dragtag'); shade.hidden = tag.hidden = true; document.body.append(shade, tag);
   const narrow = matchMedia(opts.narrow); let one = null, places = [];
@@ -66,19 +70,26 @@ function dock(box, panels, layout, opts) {
   const save = () => opts.onsave(layout.save());
 
   function draw() {
+    opts.before();
     // Moving an element forgets how far it was scrolled and what had focus
-    const at = document.activeElement, far = ids.flatMap(id => [panels[id].el, ...panels[id].el.querySelectorAll('*')]).filter(e => e.scrollTop || e.scrollLeft).map(e => [e, e.scrollTop, e.scrollLeft]);
-    for (const id of ids) store.append(panels[id].el); box.replaceChildren(); nav.replaceChildren(); places = []; nav.hidden = !narrow.matches;
+    const at = document.activeElement, far = ids().flatMap(id => [panels[id].el, ...panels[id].el.querySelectorAll('*')]).filter(e => e.scrollTop || e.scrollLeft).map(e => [e, e.scrollTop, e.scrollLeft]);
+    const slid = nav.scrollLeft; for (const id of ids()) store.append(panels[id].el); box.replaceChildren(); nav.replaceChildren(); places = []; nav.hidden = !narrow.matches;
     if (narrow.matches) drawNarrow(); else if (layout.seen(layout.root)) box.append(drawNode(layout.root)); else { const p = mk('p', 'nopanels', 'Every panel is off. Turn one on from the strip on the left.'); box.append(p); }
+    for (const p of places) inView(p.strip, p.strip.querySelector('.front')); nav.scrollLeft = slid; inView(nav, nav.querySelector('.shut') || nav.querySelector('[aria-pressed=true]'));
     for (const [e, y, x] of far) { e.scrollTop = y; e.scrollLeft = x; }
     if (at && at !== document.activeElement && box.contains(at)) at.focus({ preventScroll: true });
     opts.onlayout();
   }
+  function inView(row, e) { if (!e) return; const a = row.getBoundingClientRect(), b = e.getBoundingClientRect(), more = row.querySelector('.more')?.offsetWidth || 0; if (b.right > a.right - more) row.scrollLeft += b.right - a.right + more; if (b.left < a.left) row.scrollLeft -= a.left - b.left; }
+  const more = id => { const b = mk('button', 'more', '+'); b.title = 'New tab'; b.setAttribute('aria-label', 'New tab'); b.onclick = () => opts.onmore(id); return b; };
+  const shut = id => { const x = mk('button', 'shut'), v = panels[id].tab ? 'Close' : 'Hide'; x.innerHTML = X; x.setAttribute('aria-label', `${v} ${panels[id].name}`); x.onclick = () => close(id); return x; };
+  const close = id => panels[id].tab ? opts.onclose(id) : api.hide(id), pick = (l, id) => { l.at = id; draw(); save(); opts.onpick(id); };
   function drawNarrow() { // one panel at a time, with the rest a tap away
     const l = layout.leaves().flatMap(x => layout.tabs(x)).filter(id => id !== opts.strip); if (!l.includes(one)) one = l[0] || null;
     if (shown(opts.strip)) { const s = mk('div', 'panelstrip'); s.append(panels[opts.strip].el); box.append(s); }
     if (one) { const b = mk('div', 'panelbody'); b.append(panels[one].el); box.append(b); }
-    for (const id of l) { const b = mk('button', '', panels[id].name); b.setAttribute('aria-pressed', id === one); b.onclick = () => { one = id; draw(); }; nav.append(b); }
+    for (const id of l) { const b = mk('button', '', panels[id].name); b.setAttribute('aria-pressed', id === one); b.dataset.go = id; b.onclick = () => { one = id; draw(); opts.onpick(id); }; nav.append(b); if (id === one && panels[id].tab && l.filter(i => panels[i].tab).length > 1) nav.append(shut(id)); }
+    const t = l.filter(i => panels[i].tab).pop(); if (t) nav.append(more(t));
   }
   function drawNode(n) {
     if (n.tabs) return drawLeaf(n);
@@ -101,12 +112,13 @@ function dock(box, panels, layout, opts) {
   function drawLeaf(l) {
     const e = mk('section', 'panel'), strip = mk('div', 'paneltabs'), body = mk('div', 'panelbody'), front = layout.front(l), tabs = []; strip.setAttribute('role', 'tablist'); e.setAttribute('aria-label', panels[front].name);
     for (const id of layout.tabs(l)) {
-      const w = mk('div', 'paneltab' + (id === front ? ' front' : '')), b = mk('button', '', panels[id].name), x = mk('button', 'shut'); w.setAttribute('role', 'presentation'); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === front); b.dataset.panel = id; b.title = 'Drag to move this panel';
-      x.innerHTML = X; x.setAttribute('aria-label', `Hide ${panels[id].name}`); x.onclick = () => api.hide(id); b.onpointerdown = d => grab(d, id, b);
-      b.onclick = () => { if (b.dragged) { b.dragged = false; return; } l.at = id; draw(); save(); box.querySelector(`[data-panel="${id}"]`).focus({ preventScroll: true }); };
-      b.onkeydown = k => { const t = layout.tabs(l), d = { ArrowLeft: -1, ArrowRight: 1 }[k.key]; if (d && t.length > 1) { k.preventDefault(); l.at = t[(t.indexOf(id) + d + t.length) % t.length]; draw(); save(); box.querySelector(`[data-panel="${l.at}"]`).focus(); } };
+      const w = mk('div', 'paneltab' + (id === front ? ' front' : '')), b = mk('button', '', panels[id].name), x = shut(id); w.setAttribute('role', 'presentation'); b.setAttribute('role', 'tab'); b.setAttribute('aria-selected', id === front); b.dataset.panel = id; b.title = `${panels[id].name}. Drag to move`;
+      if (panels[id].tab) { w.onmousedown = d => { if (d.button === 1) d.preventDefault(); }; w.onauxclick = d => { if (d.button === 1) close(id); }; } b.onpointerdown = d => grab(d, id, b);
+      b.onclick = () => { if (b.dragged) { b.dragged = false; return; } pick(l, id); box.querySelector(`[data-panel="${id}"]`).focus({ preventScroll: true }); };
+      b.onkeydown = k => { const t = layout.tabs(l), d = { ArrowLeft: -1, ArrowRight: 1 }[k.key]; if (d && t.length > 1) { k.preventDefault(); pick(l, t[(t.indexOf(id) + d + t.length) % t.length]); box.querySelector(`[data-panel="${l.at}"]`).focus(); } };
       w.append(b, x); strip.append(w); tabs.push([id, w]);
     }
+    const t = layout.tabs(l).filter(i => panels[i].tab).pop(); if (t) strip.append(more(t)); strip.onwheel = d => { if (!d.deltaX) strip.scrollLeft += d.deltaY; };
     body.append(panels[front].el); e.append(strip, body); places.push({ l, e, strip, tabs }); return e;
   }
 
@@ -134,7 +146,7 @@ function dock(box, panels, layout, opts) {
       m.preventDefault(); tag.style.transform = `translate(${m.clientX + 12}px,${m.clientY + 12}px)`; to = spot(id, m.clientX, m.clientY); shade.hidden = !to;
       if (to) { const [x, y, w, h] = to.at; Object.assign(shade.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); }
     };
-    const up = u => { if (u.pointerId !== d.pointerId) return; end(); setTimeout(() => b.dragged = false); if (on && to) { to.go(); draw(); save(); } };
+    const up = u => { if (u.pointerId !== d.pointerId) return; end(); setTimeout(() => b.dragged = false); if (on && to) { to.go(); draw(); save(); opts.onpick(id); } };
     const key = k => { if (k.key === 'Escape' && on) { k.preventDefault(); k.stopPropagation(); end(); } };
     for (const [k, f] of [['pointermove', move], ['pointerup', up], ['pointercancel', end], ['keydown', key]]) addEventListener(k, f, true);
   }
@@ -142,12 +154,19 @@ function dock(box, panels, layout, opts) {
 
   const api = {
     draw, shown, on: id => layout.on(id), narrow: () => narrow.matches,
-    show(id) { layout.off.delete(id); layout.leaf(id).at = id; if (id !== opts.strip) one = id; draw(); save(); },
+    show(id, ...also) { for (const i of [id, ...also]) layout.off.delete(i); layout.leaf(id).at = id; if (id !== opts.strip) one = id; draw(); save(); },
     front(id) { if (layout.on(id) && !shown(id)) api.show(id); },
-    hide(id) { layout.off.add(id); draw(); save(); },
+    hide(...l) { for (const i of l) layout.off.add(i); draw(); save(); },
     toggle(id) { shown(id) ? api.hide(id) : api.show(id); },
     // If a is in view and b is stacked behind it, turn to b
     turn(a, b) { if (shown(a) && layout.on(b) && (narrow.matches || layout.leaf(a) === layout.leaf(b))) api.show(b); },
+    add(id, panel, by) { panels[id] = panel; const t = layout.leaf(by).tabs; layout.stack(id, by, t[t.indexOf(by) + 1]); one = id; draw(); save(); },
+    drop(id, next) { const l = layout.leaf(id); if (l.tabs.includes(next)) l.at = next; if (one === id) one = next; layout.take(id); layout.off.delete(id); layout.tidy(); panels[id].el.remove(); delete panels[id]; draw(); save(); },
+    name(id, name) { // without a redraw, so nothing being typed is disturbed
+      if (panels[id].name === name) return; panels[id].name = name; const b = document.querySelector(`[data-panel="${id}"]`); if (b) { b.textContent = name; b.title = `${name}. Drag to move`; b.nextSibling.setAttribute('aria-label', `Close ${name}`); }
+      const n = nav.querySelector(`[data-go="${id}"]`); if (n) n.textContent = name;
+    },
+    mate(id) { const t = layout.tabs(layout.leaf(id)).filter(i => i === id || panels[i].tab), i = t.indexOf(id); return t[i + 1] || t[i - 1]; }, // the tab to turn to when this one closes
     move(id, side) { layout.edge(id, side); draw(); save(); }, stack(id, by) { layout.off.delete(by); layout.stack(id, by); draw(); save(); },
     reset(l) { layout = l; draw(); save(); }, layout: () => layout,
   };

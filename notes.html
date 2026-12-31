@@ -19,9 +19,13 @@ body{grid-template:auto minmax(0,1fr)/auto minmax(0,1fr)}
 .paneltabs{display:flex;flex:none;background:var(--surface-1);border-bottom:var(--border);overflow-x:auto;scrollbar-width:none}
 .paneltab{display:flex;flex:none;border-right:var(--border)}.paneltab button{border:0;min-height:32px;min-width:0;font-size:13px;color:var(--text-muted);box-shadow:none!important}.paneltab [role=tab]{padding:0 2px 0 12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.paneltab .shut{padding:0 6px}.paneltab .shut svg{width:14px;height:14px;vertical-align:-2px}
 .paneltab [role=tab]:active{background:none;color:var(--gold)}
-.paneltab.front{background:var(--canvas);box-shadow:inset 0 2px var(--gold)}.paneltab.front [role=tab]{color:var(--gold)}
+#ribbon .glyph{font:700 16px/1 var(--font-mono)}
+.paneltab [role=tab]{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.more{border:0;flex:none;min-height:32px;min-width:36px;padding:0;font-size:18px;position:sticky;right:0;background:var(--surface-1)}
+.notetab{display:flex;flex-direction:column;min-height:0;position:relative}.notetab .ntext{cursor:text}
+.paneltab.front{background:var(--canvas);box-shadow:inset 0 2px var(--gold)}.paneltab.front [role=tab]{color:var(--gold)}.paneltab.front.aside{box-shadow:inset 0 2px var(--gold-dim)}.paneltab.front.aside [role=tab]{color:var(--text-muted)}
 @media(hover:hover){.paneltab button:not(:disabled):hover{background:none;color:var(--gold)}.paneltab .shut:not(:disabled):hover{background:var(--gold);color:var(--on-gold)}}
-@media(pointer:coarse){.paneltab button{min-height:44px}.paneltab .shut{padding:0 14px}.panelline::after{inset:0 -12px}.across-col>.panelline::after{inset:-12px 0}}
+@media(pointer:coarse){.paneltab button,.more{min-height:44px;min-width:44px}.paneltab .shut{padding:0 14px}.panelline::after{inset:0 -12px}.across-col>.panelline::after{inset:-12px 0}}
 .dropshade{position:fixed;z-index:30;background:var(--gold-faint);border:2px solid var(--gold);pointer-events:none}.dragtag{position:fixed;left:0;top:0;z-index:31;background:var(--gold);color:var(--on-gold);padding:4px 12px;font-size:13px;pointer-events:none}
 .dragging,.dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 .nopanels,.none{color:var(--text-muted);padding:16px 20px}
@@ -40,26 +44,23 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor
 #tools{position:absolute;right:12px;top:10px;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;pointer-events:none}#tools>*{pointer-events:auto;width:auto}
 #tools button:not([aria-pressed=true],:hover){background:var(--glass)}
 #hint{position:absolute;left:16px;bottom:8px;margin:0;font-size:13px;color:var(--text-muted);pointer-events:none}
-#ground{flex:none;display:flex;align-items:center;gap:7px;min-height:48px;border:0;border-top:2px solid var(--gold-dim);background:var(--surface-2);font-weight:700;font-size:15px;text-align:left;padding:0 16px}
-#ground i{width:10px;height:10px;border:2px solid currentColor;border-radius:50%;flex:none}#ground span{margin-right:auto}
-#ground small{font-weight:400;color:inherit}
 #con{display:flex;flex-direction:column;background:var(--surface-1);font:14px/1.55 var(--font-mono)}
 #con output{display:block;flex:1;min-height:0;overflow:auto;padding:8px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
 #con form{flex:none;border-top:var(--border);display:flex;align-items:center;padding:0 16px;gap:8px}#con label{margin:0;font-size:inherit}#con input{flex:1;background:none;border:0;padding:0;outline:0;font-family:inherit}#con form:focus-within{box-shadow:inset 0 2px var(--gold)}
 #pane{display:flex;flex-direction:column;min-height:0;position:relative}
 #note{display:flex;flex-direction:column;min-height:0;flex:1}
-#bar{display:flex;gap:8px;align-items:center;padding:10px 20px 0}
-#title{flex:1;font-weight:700;font-size:23px;line-height:1.2;color:var(--gold);background:none;border-color:transparent;padding:0;height:44px}#title:hover{border-bottom-color:var(--gold-dim)}#title:focus{border-bottom-color:var(--gold);outline:0}
-#scroll,#list,#about{flex:1;overflow-y:auto;padding:4px 20px 28px;overscroll-behavior:contain}#list{padding-top:14px}
-:is(#scroll,#list,#about)>*{max-width:44rem}
-#text{display:block;resize:none;border:0;outline:0;background:none;padding:12px 0;font:15px/1.65 var(--font-mono);min-height:12em;overflow:hidden}
-#read{overflow-wrap:anywhere;padding:8px 0 16px;min-height:120px;line-height:1.65}
-#read :is(h1,h2,h3,h4,h5,h6){font-size:18px;margin:1.3em 0 .4em;white-space:normal}#read h1{font-size:22px}#read :is(h3,h4,h5,h6){font-size:16px}
-#read p{margin:.7em 0;white-space:pre-line}#read :is(ul,ol){margin:.6em 0}#read li.task{list-style:none;margin-left:-1.4em;display:grid;grid-template-columns:28px minmax(0,1fr)}#read .task input{width:18px;height:18px;min-height:0;margin:4px 0 0}
-#read a:is([data-id],[data-ctx],[data-new]){cursor:pointer;text-decoration-line:underline;text-decoration-color:var(--c,var(--text-muted));text-decoration-thickness:2px}
-#read a[data-ctx]{color:var(--c);text-decoration:none}#read a[data-new]{color:var(--text-muted);text-decoration-style:dashed}
-@media(hover:hover){#read a:is([data-id],[data-ctx],[data-new]):hover{color:var(--on-gold)}}
-#read blockquote{margin:.8em 0}#read hr{margin-block:1.5em}#read table{font-size:14px;margin:.7em 0}#read pre{margin:.7em 0;font-size:14px}
+:is(#bar,.nbar){display:flex;gap:8px;align-items:center;padding:10px 20px 0}
+:is(#title,.ntitle){flex:1;font-weight:700;font-size:23px;line-height:1.2;color:var(--gold);background:none;border-color:transparent;padding:0;height:44px}:is(#title,.ntitle):hover{border-bottom-color:var(--gold-dim)}:is(#title,.ntitle):focus{border-bottom-color:var(--gold);outline:0}
+:is(#scroll,.nscroll),#list,#about,#ground{flex:1;overflow-y:auto;padding:4px 20px 28px;overscroll-behavior:contain}:is(#list,#ground){padding-top:14px}
+:is(:is(#scroll,.nscroll),#list,#about,#ground)>*{max-width:44rem}
+:is(#text,.ntext){display:block;resize:none;border:0;outline:0;background:none;padding:12px 0;font:15px/1.65 var(--font-mono);min-height:12em;overflow:hidden}
+:is(#read,.nread){overflow-wrap:anywhere;padding:8px 0 16px;min-height:120px;line-height:1.65}
+:is(#read,.nread) :is(h1,h2,h3,h4,h5,h6){font-size:18px;margin:1.3em 0 .4em;white-space:normal}:is(#read,.nread) h1{font-size:22px}:is(#read,.nread) :is(h3,h4,h5,h6){font-size:16px}
+:is(#read,.nread) p{margin:.7em 0;white-space:pre-line}:is(#read,.nread) :is(ul,ol){margin:.6em 0}:is(#read,.nread) li.task{list-style:none;margin-left:-1.4em;display:grid;grid-template-columns:28px minmax(0,1fr)}:is(#read,.nread) .task input{width:18px;height:18px;min-height:0;margin:4px 0 0}
+:is(#read,.nread) a:is([data-id],[data-ctx],[data-new]){cursor:pointer;text-decoration-line:underline;text-decoration-color:var(--c,var(--text-muted));text-decoration-thickness:2px}
+:is(#read,.nread) a[data-ctx]{color:var(--c);text-decoration:none}:is(#read,.nread) a[data-new]{color:var(--text-muted);text-decoration-style:dashed}
+@media(hover:hover){:is(#read,.nread) a:is([data-id],[data-ctx],[data-new]):hover{color:var(--on-gold)}}
+:is(#read,.nread) blockquote{margin:.8em 0}:is(#read,.nread) hr{margin-block:1.5em}:is(#read,.nread) table{font-size:14px;margin:.7em 0}:is(#read,.nread) pre{margin:.7em 0;font-size:14px}
 .embed{display:block;border:var(--border);padding:4px 14px;margin:.6em 0;background:var(--surface-1)}
 .scroll{overflow-x:auto}
 #about h2,#list h2{font-size:16px;margin:22px 0 6px}#list h2:first-child{font-size:22px;margin-top:0}
@@ -82,8 +83,8 @@ dialog p{margin:8px 0}
 @media(max-width:1100px){.wide{display:none}}
 @media(max-width:760px){
  body{grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#ribbon{display:none}#work{flex-direction:column}#work>.panelstrip{flex:none;border-bottom:var(--border)}.panelstrip #lens{flex-wrap:nowrap;overflow:auto hidden}
- .panelnav:not([hidden]){display:flex;overflow-x:auto;border-top:2px solid var(--gold-dim)}.panelnav button{flex:1 0 auto;border:0;min-height:50px}
- header.bar{padding:6px 10px;gap:4px}h1{display:none}header button{padding:0 9px}#path{font-size:13px;padding-left:4px}#bar,#scroll,#list,#about{padding-inline:16px}#toast{bottom:110px}#hint,#fwd{display:none}
+ .panelnav:not([hidden]){display:flex;overflow-x:auto;border-top:2px solid var(--gold-dim)}.panelnav button{flex:1 0 auto;border:0;min-height:50px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.panelnav .shut{flex:none;padding:0 8px}.panelnav .more{flex:none;min-width:48px}
+ header.bar{padding:6px 10px;gap:4px}h1{display:none}header button{padding:0 9px}#path{font-size:13px;padding-left:4px}:is(#bar,.nbar),:is(#scroll,.nscroll),#list,#about,#ground{padding-inline:16px}#toast{bottom:110px}#hint,#fwd{display:none}
 }
 </style>
 </head>
@@ -114,7 +115,6 @@ dialog p{margin:8px 0}
 <div id="stage"><canvas id="cv" aria-label="Graph of the notes. Search lists the same notes as text."></canvas>
 <div id="tools"><button id="near" type="button" aria-pressed="false">Nearby</button><select id="depth" aria-label="How many ties away" hidden><option value="1">1 tie away</option><option value="2">2 ties away</option><option value="3">3 ties away</option></select><button id="tie" type="button" aria-pressed="false">Tie</button><button id="fit" type="button">Fit</button></div>
 <p id="hint"></p></div>
-<button id="ground" type="button"></button>
 </section>
 <div id="con"><output id="cout" aria-live="polite"></output><form id="cform"><label for="cin" class="ctx">$</label><input id="cin" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Vw, Vt 'Peers', Help"></form></div>
 <section id="pane">
@@ -127,6 +127,7 @@ dialog p{margin:8px 0}
 </section>
 <div id="list"></div>
 <div id="about"></div>
+<div id="ground"></div>
 <dialog id="dlg"></dialog>
 <div id="toast" role="status" hidden></div>
 <input id="files" type="file" accept=".md,.markdown,.txt,.json" multiple hidden><input id="folder" type="file" webkitdirectory multiple hidden>
@@ -150,7 +151,7 @@ let nb = null, pos = {}, warned = false, lost = '';
 try { const s = disk && await get('now'); if (s) { try { nb = new Notebook(JSON.parse(s)); pos = JSON.parse(await get('pos') || '{}'); } catch (e) { lost = s; } } } catch {}
 if (!nb) nb = Notebook.sample();
 const other = 'BroadcastChannel' in self ? new BroadcastChannel(KEY) : null; // another tab saved: show its version
-if (other) other.onmessage = async () => { if (dirty) return; try { const at = nb.c.loc, m = new Notebook(JSON.parse(await get('now'))); m.c.loc = at; m.c.fixLoc(); nb = m; refresh(); } catch {} };
+if (other) other.onmessage = async () => { if (dirty) return; try { const { loc, trail, ahead } = nb.c, m = new Notebook(JSON.parse(await get('now'))); Object.assign(m.c, { loc, trail, ahead }); m.c.fixLoc(); nb = m; refresh(); } catch {} };
 function put(k, v) { return new Promise((ok, no) => { const tx = disk.transaction('state', 'readwrite'); tx.objectStore('state').put(v, k); tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error); }); }
 let keepT = 0;
 function keep() { clearTimeout(keepT); keepT = setTimeout(store, 150); }
@@ -170,15 +171,16 @@ function dialog(html, ready) { const d = $('dlg'); $('toast').hidden = true; d.i
 const confirmBox = (title, body, word, yes) => dialog(`<h2>${esc(title)}</h2><p>${esc(body)}</p><div class="end"><button type="button" data-shut>Cancel</button><button type="button" class="main" id="yes">${esc(word)}</button></div>`, d => { d.querySelector('#yes').onclick = () => { d.close(); yes(); }; });
 
 // ---------- the note ----------
-let editing = pref.get('edit', false), dirty = false, typeT = 0, shown = null;
+let editing = pref.get('edit', false), dirty = false, typeT = 0, shown = null, drawn = null; // drawn: the tab last drawn
 const here = () => nb.c.loc.peer;
 let whole = false; // at the origin, show every note instead of only those without a context
 const atHome = () => nb.c.loc.ctxs.length === 1 && nb.c.loc.ctxs[0] === nb.home, looseView = () => atHome() && !whole;
 const commit = caret => { clearTimeout(typeT); if (!dirty || !shown) return; dirty = false; const id = shown; if (!nb.c.get(id) || nb.c.get(id).gone) return; attempt(() => nb.write(id, $('text').value, caret)); keep(); };
 const grow = () => { const t = $('text'), s = $('scroll'), y = s.scrollTop; t.style.height = 'auto'; t.style.height = t.scrollHeight + 4 + 'px'; s.scrollTop = y; };
 const go = fn => { commit(); fn(); refresh(); };
-function openNote(id, edit) { go(() => { nb.open(id); if (edit !== undefined) editing = edit; }); ws.narrow() || edit || !(ws.on('note') || ws.on('ties')) ? ws.show('note') : ws.front('note'); if (editing && edit) { $('text').focus({ preventScroll: true }); } }
-const through = ctxs => { refit = true; go(() => nb.c.go({ peer: null, ctxs })); }; // to the context itself, not the note seen through it
+const apart = e => e.ctrlKey || e.metaKey || e.button === 1;
+function openNote(id, edit, own) { if (own) addTab(nb.c.loc); go(() => { nb.open(id); if (own) nb.c.trail = []; if (edit !== undefined) editing = edit; }); ws.narrow() || edit || !(ws.on(cur.id) || ws.on('ties')) ? ws.show(cur.id) : ws.front(cur.id); if (editing && edit) { $('text').focus({ preventScroll: true }); } }
+const through = (ctxs, own) => { if (own) addTab(nb.c.loc); refit = true; go(() => { nb.c.go({ peer: null, ctxs }); if (own) nb.c.trail = []; }); }; // to the context itself, not the note seen through it
 function linkHtml(from) {
   const L = nb.look();
   return l => {
@@ -188,15 +190,16 @@ function linkHtml(from) {
     return to ? `<a role="link" tabindex="0" data-id="${to.id}"${style} title="${esc((l.ctxs.length ? l.ctxs.map(x => '>' + x).join(', ') : '>Links') + ', ' + to.id)}">${name}</a>` : `<a role="link" tabindex="0" data-new="${esc(l.target)}" title="Make this note">${name}</a>`;
   };
 }
-function drawRead() {
-  const id = here(), link = linkHtml(id);
+function readHtml(id) {
+  const link = linkHtml(id);
   const embed = l => { const to = l.target && nb.find(l.target, id, nb.look()); return to && to.id !== id ? `<span class="embed">${link(l)}${Notebook.render(nb.text(to.id), { link: linkHtml(to.id) })}</span>` : link(l); };
-  $('read').innerHTML = Notebook.render(nb.text(id), { link, embed, tasks: true }) || '<p class="dim">Nothing written yet.</p>';
+  return Notebook.render(nb.text(id), { link, embed, tasks: true }) || '<p class="dim">Nothing written yet.</p>';
 }
+const warnHtml = id => (nb.refused.get(id) || []).map(r => `<p${r.soft ? ' class="soft"' : ''}><b>${esc(r.words)}</b>: ${esc(r.why)}</p>`).join('');
 function drawAbout() {
   const id = here(); if (!id) { $('about').innerHTML = '<p class="dim" style="margin-top:12px">Open a note to see its ties, names and properties.</p>'; return; }
   const x = nb.c.get(id), names = nb.c.names(id), ties = nb.tiesOf(id), props = nb.propsOf(id), files = (x.props.Media || []).filter(f => f !== nb.media(id));
-  $('warn').innerHTML = (nb.refused.get(id) || []).map(r => `<p${r.soft ? ' class="soft"' : ''}><b>${esc(r.words)}</b>: ${esc(r.why)}</p>`).join('');
+  $('warn').innerHTML = warnHtml(id);
   const how = e => e.here && e.there ? 'written in both' : e.here ? 'written here' : e.there ? 'written there' : 'by hand';
   const tie = (c, e) => { const own = e.other === c; return `<div class="tie" style="--c:${color(c)}"><span class="arr" aria-hidden="true">${own ? '' : e.arrow ? e.out ? '→' : '←' : '—'}</span>${own || nb.c.get(e.other).k !== 'P' ? `<button type="button" class="link" data-ctx="${e.other}"><b>${own ? 'This note is in it' : '>' + esc(nb.label(e.other))}</b><small>${how(e)}</small></button>` : noteRow(e.other, how(e))}${e.t.hand || !e.t.via ? `<button type="button" class="bare" data-untie="${e.t.id}" aria-label="Untie">${X}</button>` : ''}</div>`; };
   $('about').innerHTML = `<div class="row"><h2 style="margin-right:auto">Ties</h2><button type="button" class="bare" id="handtie">Tie by hand</button></div>`
@@ -206,13 +209,13 @@ function drawAbout() {
     + `<p class="dim" style="font-size:14px">${id}, made ${new Date(x.created).toLocaleString()}, changed ${new Date(x.modified).toLocaleString()}</p><div class="row"><button type="button" id="copymd">Copy markdown</button><button type="button" id="abs">Absolve</button></div>`;
 }
 function drawNote() {
-  const id = here(), fresh = shown !== id; $('note').hidden = !id; $('nonote').hidden = !!id; closePop(); drawList(); shown = id;
-  if (fresh) id ? ws.turn('list', 'note') : ws.turn('note', 'list'); // where the two are stacked, show the one that applies
+  const id = here(), same = drawn === cur, fresh = shown !== id || !same, y = same ? 0 : cur.y; drawn = cur; $('note').hidden = !id; $('nonote').hidden = !!id; closePop(); drawList(); shown = id;
+  if (fresh && same) id ? ws.turn('list', cur.id) : ws.turn(cur.id, 'list'); // where the two are stacked, show the one that applies
   if (!id) return drawAbout();
   if (document.activeElement !== $('title') || fresh) $('title').value = nb.c.names(id)[0] || ''; $('title').placeholder = id;
   $('text').hidden = !editing; $('read').hidden = editing; $('mode').textContent = editing ? 'Read' : 'Edit';
-  if (editing) { if (!dirty && $('text').value !== nb.text(id)) $('text').value = nb.text(id); grow(); } else drawRead();
-  drawAbout(); if (fresh) $('scroll').scrollTop = 0;
+  if (editing) { if (!dirty && $('text').value !== nb.text(id)) $('text').value = nb.text(id); grow(); } else $('read').innerHTML = readHtml(id);
+  drawAbout(); if (fresh) $('scroll').scrollTop = cur.y = y;
 }
 function drawList() { // no note is open: what this place holds
   const cs = nb.c.loc.ctxs, home = cs.length === 1 && cs[0] === nb.home, one = cs.length === 1 && !home ? nb.c.get(cs[0]) : null, ids = (looseView() ? nb.loose() : nb.here()).sort((a, b) => nb.c.get(b).modified.localeCompare(nb.c.get(a).modified));
@@ -225,11 +228,12 @@ function drawList() { // no note is open: what this place holds
   }
   $('list').innerHTML = h;
 }
+for (const i of ['list', 'about', 'read']) { $(i).onmousedown = e => { if (e.button === 1 && e.target.closest('[data-id],[data-ctx]')) e.preventDefault(); }; $(i).onauxclick = e => { if (e.button === 1 && e.target.closest('[data-id],[data-ctx]')) $(i).onclick(e); }; }
 $('list').onclick = $('about').onclick = $('read').onclick = e => {
   const id = here(), b = e.target.closest('[data-id],[data-ctx],[data-new],[data-untie],[data-unname],[data-prop],[data-unprop],button,input'); if (!b) return; const d = b.dataset;
   if (d.line !== undefined) { attempt(() => nb.write(id, Notebook.tick(nb.text(id), +d.line))); return refresh(); }
-  if (d.id) return openNote(d.id); if (d.ctx) return through([d.ctx]);
-  if (d.new) return makeNote(d.new); 
+  if (d.id) return openNote(d.id, undefined, apart(e)); if (d.ctx) return through([d.ctx], apart(e));
+  if (d.new) return makeNote(d.new, apart(e));
   const act = fn => go(() => attempt(fn));
   if (d.untie) return act(() => nb.untie(d.untie)); if (d.unname) return act(() => nb.unalias(id, d.unname)); if (d.unprop) return act(() => nb.dropProp(id, d.unprop));
   if (d.prop || b.id === 'addprop') return propBox(id, d.prop);
@@ -257,10 +261,10 @@ $('text').oninput = () => { dirty = true; grow(); offer(); clearTimeout(typeT); 
 $('text').onblur = () => { setTimeout(() => { if (document.activeElement !== $('text')) closePop(); }, 200); if (dirty) { commit(); softRefresh(); } else if (shown && nb.text(shown) === $('text').value) { attempt(() => nb.write(shown, $('text').value)); } };
 addEventListener('visibilitychange', () => { if (document.hidden) { commit(); store(); } });
 addEventListener('pagehide', () => { commit(); store(); });
-function softRefresh() { if (here() !== shown) return refresh(); drawAbout(); drawList(); drawTop(); regraph(); keep(); }
+function softRefresh() { if (here() !== shown) return refresh(); drawAbout(); drawList(); drawTop(); regraph(); drawAside(); keep(); }
 
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast('Copied.'); } catch { toast('The browser blocked copying.'); } }
-function makeNote(name) { const ctxs = nb.c.loc.ctxs; commit(); const id = attempt(() => nb.create(name, '', ctxs.filter(c => c !== nb.home))); if (id) openNote(id, true); }
+function makeNote(name, own) { const ctxs = nb.c.loc.ctxs; commit(); const id = attempt(() => nb.create(name, '', ctxs.filter(c => c !== nb.home))); if (id) openNote(id, true, own); }
 function newNote() { let n = 'Untitled'; const L = nb.look(); for (let i = 2; L.loose.has(n.toLowerCase()); i++) n = 'Untitled ' + i; makeNote(n); $('title').focus(); $('title').select(); }
 function askName(title, value, word, fn, note = '') { dialog(`<h2>${esc(title)}</h2><form><input id="askin" aria-label="Name" autocomplete="off" value="${esc(value)}">${note ? `<p class="dim">${esc(note)}</p>` : ''}<div class="end"><button type="button" data-shut>Cancel</button><button class="main">${esc(word)}</button></div></form>`, d => { const i = d.querySelector('input'); i.focus(); i.select(); d.querySelector('form').onsubmit = e => { e.preventDefault(); commit(); if (attempt(() => (fn(i.value), true))) { d.close(); refresh(); } }; }); }
 function propBox(id, pid) {
@@ -317,13 +321,15 @@ const hiddenTies = new Set(pref.get('hide', []));
 function drawTop() {
   const c = nb.c, cs = c.loc.ctxs, home = atHome(); if (!home) whole = false; $('path').textContent = nb.path(); $('back').disabled = !c.trail.length; $('fwd').disabled = !c.ahead.length; $('undo').disabled = !c.undo.length; $('undo').title = c.undo.length ? `Undo ${c.undo[c.undo.length - 1].label}` : 'Nothing to undo';
   const at = $('lens').scrollLeft; $('lens').innerHTML = `<button type="button" data-loose aria-pressed="${home && !whole}">No context</button><button type="button" data-all aria-pressed="${home && whole}">All</button>` + nb.contexts().map(x => `<span class="chip${hiddenTies.has(x.id) ? ' off' : ''}" style="--c:${color(x.id)}"><button type="button" data-hide="${x.id}" aria-label="Show ${esc(x.name)} in the graph" title="Show or hide it in the graph" aria-pressed="false"><i class="dot"></i></button><button type="button" data-step="${x.id}" aria-pressed="${cs.includes(x.id)}">${esc(x.name)}</button></span>`).join('') + '<button type="button" data-newctx aria-label="New context">+</button>'; $('lens').scrollLeft = at;
-  const g = nb.absolved(); $('ground').innerHTML = `<span>ABSURDOS</span>${'<i></i>'.repeat(Math.min(g.length, 8))}<small>${g.length ? `${g.length} absolved` : ''}</small>`;
 }
 $('lens').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.hide) { hiddenTies.has(d.hide) ? hiddenTies.delete(d.hide) : hiddenTies.add(d.hide); pref.set('hide', [...hiddenTies]); drawTop(); regraph(); }
   else if (d.step) { refit = true; go(() => nb.step(d.step)); } else if ('all' in d || 'loose' in d) { refit = true; whole = 'all' in d; go(() => { const l = nb.c.loc; if (l.peer || l.ctxs[0] !== nb.home) nb.c.go({ peer: null, ctxs: [nb.home] }); }); }
   else askName('New context', '', 'Make it', n => nb.newContext(n.trim().replace(/^>/, '')), 'You can also just write #name in a note.'); };
-$('ground').onclick = () => { commit(); const list = nb.absolved(); dialog(`<h2>ABSURDOS</h2><p>${list.length ? 'These were absolved. Each keeps its ID, and comes back with its ties.' : 'Nothing has been absolved.'}</p>${list.map(x => `<div class="tie"><span style="flex:1">${esc(x.name)} <span class="dim">${x.id}</span></span><button type="button" data-back="${x.id}">Bring back</button></div>`).join('')}<div class="end"><button type="button" data-shut>Close</button></div>`, d => { d.querySelectorAll('[data-back]').forEach(b => b.onclick = () => { if (attempt(() => (nb.restore(b.dataset.back), true))) { d.close(); if (b.dataset.back[0] === 'P') openNote(b.dataset.back); else refresh(); } }); }); };
+function drawGround() {
+  const l = nb.absolved(); $('ground').innerHTML = `<p class="dim" style="margin:0 0 8px">${l.length ? 'These were absolved. Each keeps its ID, and comes back with its ties.' : 'Nothing has been absolved.'}</p>` + l.slice(0, 300).map(x => `<div class="tie"><span style="flex:1">${esc(x.name)} <span class="dim">${x.id}</span></span><button type="button" data-back="${x.id}">Bring back</button></div>`).join('') + (l.length > 300 ? `<p class="dim">and ${l.length - 300} more.</p>` : '');
+}
+$('ground').onclick = e => { const id = e.target.closest('[data-back]')?.dataset.back; if (!id) return; commit(); if (attempt(() => (nb.restore(id), true))) id[0] === 'P' ? openNote(id) : refresh(); };
 const travel = fn => { const was = nb.c.loc.ctxs.join(); commit(); fn(); refit = nb.c.loc.ctxs.join() !== was; refresh(); };
 $('back').onclick = () => travel(() => nb.back()); $('fwd').onclick = () => travel(() => nb.forward());
 $('undo').onclick = () => { commit(); const l = nb.c.undo.at(-1)?.label; nb.undo(); dirty = false; refresh(); if (l) toast(`Undid ${l}.`); };
@@ -337,8 +343,8 @@ function finder() {
       d.querySelector('#hits').innerHTML = s.ctxs.filter(() => q.value.trim()).map(c => `<button type="button" class="link" data-ctx="${c.id}">${dot(c.id)}<b>${esc(c.name)}</b><small>context</small></button>`).join('') + named.slice(0, 40).map(h => noteRow(h.id, h.as !== nb.label(h.id) ? `named ${h.as}` : '')).join('') + s.rest.slice(0, 40).map(h => noteRow(h.id, h.bit)).join('') || '<p class="dim">Nothing found.</p>';
     };
     d.querySelector('#next').onclick = e => { const b = e.target.closest('[data-n]'); if (b) { q.value = b.dataset.n; show(); q.focus(); } };
-    d.querySelector('#hits').onclick = e => { const b = e.target.closest('button'); if (!b) return; d.close(); if (b.dataset.id) openNote(b.dataset.id); else through([b.dataset.ctx]); };
-    q.oninput = show; q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('#hits button')?.click(); } else if (e.key === 'ArrowDown') { e.preventDefault(); d.querySelector('#hits button')?.focus(); } }; show(); q.focus();
+    d.querySelector('#hits').onclick = e => { const b = e.target.closest('button'); if (!b) return; d.close(); if (b.dataset.id) openNote(b.dataset.id, undefined, apart(e)); else through([b.dataset.ctx], apart(e)); };
+    q.oninput = show; q.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); d.querySelector('#hits button')?.dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: apart(e) })); } else if (e.key === 'ArrowDown') { e.preventDefault(); d.querySelector('#hits button')?.focus(); } }; show(); q.focus();
   });
 }
 $('more').onclick = () => { commit(); const top = self === self.top; dialog(`<h2>Your notebook</h2><p>${plural(nb.peers().length, 'note')}, kept in this browser only.</p><div class="row"><button type="button" id="mfile">Import markdown files</button><button type="button" id="mdir">Import a folder or vault</button><button type="button" id="mcopy">Copy a backup</button>${top ? '<button type="button" id="mdown">Download a backup</button>' : ''}<button type="button" id="mback">Restore a backup</button><button type="button" id="mpanels">Panels</button></div><p class="dim">An imported folder becomes a Contained context, with its subfolders as peers.</p><h2 style="margin-top:20px">Start over</h2><div class="row"><button type="button" id="msample">With the sample notes</button><button type="button" id="mempty">With nothing</button></div><div class="end"><button type="button" data-shut>Close</button></div>`, d => {
@@ -349,7 +355,7 @@ $('more').onclick = () => { commit(); const top = self === self.top; dialog(`<h2
   const over = (make, t) => confirmBox('Start over?', `All ${plural(nb.peers().length, 'note')} here will be replaced, and this can’t be undone. ${t}`, 'Start over', () => { swap(make()); });
   on('msample', () => over(Notebook.sample, 'You will get the sample notes back.')); on('mempty', () => over(() => new Notebook(), 'You will get an empty notebook.'));
 }); };
-function swap(m) { nb = m; dirty = false; shown = null; pos = {}; nodes = new Map(); refit = true; refresh(); }
+function swap(m) { const gone = tabs.filter(t => t !== cur); tabs = [cur]; nb = m; dirty = whole = false; shown = drawn = null; cur.y = 0; pos = {}; nodes = new Map(); for (const t of gone) ws.drop(t.id, cur.id); refit = true; refresh(); }
 function useBackup(t) { let d; try { d = JSON.parse(t); } catch { nb.fail('That isn’t a Condex notes backup.'); } swap(Notebook.check(d)); toast('Restored.'); }
 async function bring(list) {
   const fs = [...list]; if (!fs.length) return; commit();
@@ -361,19 +367,69 @@ for (const i of ['files', 'folder']) $(i).onchange = e => { const l = [...e.targ
 document.ondragover = e => e.preventDefault(); document.ondrop = e => { if (e.dataTransfer.files.length) { e.preventDefault(); bring(e.dataTransfer.files); } };
 
 // ---------- panels ----------
-const PANELS = { contexts: ['Contexts', 'lens'], graph: ['Graph', 'map'], list: ['List', 'list'], note: ['Note', 'pane'], ties: ['Ties', 'about'], console: ['Console', 'con'] }, IDS = Object.keys(PANELS);
-const leaf = (...tabs) => ({ tabs, at: tabs[0] });
-const firstLayout = () => new Panels.Layout({ dir: 'row', sizes: [1.2, 1], kids: [{ dir: 'col', sizes: [.24, 1, .4], kids: [leaf('contexts'), leaf('graph'), leaf('console')] }, { dir: 'col', sizes: [1.7, 1], kids: [leaf('note', 'list'), leaf('ties')] }] }, ['console']);
-const ws = Panels.dock($('work'), Object.fromEntries(IDS.map(id => [id, { name: PANELS[id][0], el: $(PANELS[id][1]) }])), Panels.Layout.load(pref.get('layout', null), firstLayout(), IDS), {
-  narrow: '(max-width:760px)', strip: 'contexts', strips: ['graph', 'list'], onsave: l => pref.set('layout', l),
-  onlayout() { closePop(); for (const b of $('ribbon').querySelectorAll('[data-p]')) b.setAttribute('aria-pressed', ws.shown(b.dataset.p)); if (stale) regraph(); else wake(); },
+// Each open tab is its own travel: a place, with its own back and forward. The notebook follows the current one, and so do the
+// graph, the list and the ties. The editor (#pane) sits in the current tab. Other tabs in view show their note as it is, and a click makes one current.
+let tabs = [], cur = null;
+function makeTab(id, { loc, trail = [], ahead = [], editing: ed = editing }) {
+  const t = { id, loc: JSON.parse(JSON.stringify(loc)), trail, ahead, editing: ed, whole: false, y: 0, el: document.createElement('section') }; t.el.className = 'notetab';
+  t.el.addEventListener('click', e => { if (t !== cur) { e.stopPropagation(); wakeTab(t, e); } }, true);
+  t.el.addEventListener('auxclick', e => { if (t !== cur) { e.stopPropagation(); if (e.button === 1 && e.target.closest('[data-id],[data-ctx]')) wakeTab(t, e); } }, true);
+  t.el.addEventListener('keydown', e => { if (t !== cur && e.key === 'Enter' && e.target.matches('a[tabindex]')) { e.stopPropagation(); wakeTab(t, e); } }, true);
+  return t;
+}
+const place = t => Object.assign(nb.c, { loc: t.loc, trail: t.trail, ahead: t.ahead });
+const park = () => Object.assign(cur, { loc: nb.c.loc, trail: nb.c.trail, ahead: nb.c.ahead, whole, editing });
+const marks = () => { for (const t of tabs) { const s = t.el.querySelector('.nscroll,#scroll'); if (s && s.offsetParent) t.y = s.scrollTop; } }; // hidden elements forget how far they were scrolled
+const unmark = () => { for (const t of tabs) { const s = t.el.querySelector('.nscroll,#scroll'); if (s && s.offsetParent) s.scrollTop = t.y; } };
+function turnTab(t, quiet) { // makes a tab the current one
+  if (t === cur) return; commit(); marks(); park(); const was = nb.c.loc.ctxs.join() + whole; cur = t; place(t); nb.c.fixLoc(); whole = t.whole; editing = t.editing; shown = null; t.el.replaceChildren($('pane'));
+  if (nb.c.loc.ctxs.join() + whole !== was) refit = true; if (!quiet) refresh();
+}
+function wakeTab(t, e) { // a click in a tab beside the current one: turn to it, then do what the click was for
+  const links = 'a[tabindex],[data-line]', hit = e.target.closest(links + ',[data-act],.ntitle'), i = [...t.el.querySelectorAll(links)].indexOf(hit), area = e.target.closest('textarea'), caret = area && area.selectionStart;
+  if (!hit && !area && String(getSelection())) return; // selecting words to copy
+  turnTab(t); if (area) { $('text').focus({ preventScroll: true }); $('text').setSelectionRange(caret, caret); } if (!hit) return;
+  if (hit.matches('.ntitle')) return $('title').focus(); if (hit.dataset.act) return $(hit.dataset.act).click();
+  const now = $('read').querySelectorAll(links)[i]; if (now) now.dispatchEvent(new MouseEvent(e.button === 1 ? 'auxclick' : 'click', { bubbles: true, cancelable: true, button: e.button || 0, ctrlKey: e.ctrlKey, metaKey: e.metaKey }));
+}
+function addTab(loc) { // beside the current one, and turned to. It starts its own travel, so there is nothing to go back to
+  commit(); let n = 2; while (tabs.some(t => t.id === 'note' + n)) n++; const t = makeTab('note' + n, { loc }); tabs.splice(tabs.indexOf(cur) + 1, 0, t);
+  if (!ws.on(cur.id)) ws.show(cur.id, ...tabs.filter(o => o !== t).map(o => o.id)); ws.add(t.id, { name: 'New tab', el: t.el, tab: true }, cur.id); turnTab(t, true);
+}
+function closeTab(id) {
+  const t = tabs.find(t => t.id === id); commit(); if (tabs.length === 1) return ws.hide(id); // the last one only hides
+  const next = tabs.find(o => o.id === ws.mate(id)) || tabs.find(o => o !== t && ws.shown(o.id)) || tabs.find(o => o !== t);
+  if (t === cur) turnTab(next, true); tabs = tabs.filter(o => o !== t); ws.drop(id, next.id); refresh();
+}
+const tabName = ({ peer, ctxs }) => peer ? nb.label(peer) : ctxs.map(c => '>' + nb.label(c)).join(', ');
+function drawAside() { // the tabs that aren't current, their names, and what is remembered of them
+  park(); marks(); for (const t of tabs) if (t !== cur) { place(t); nb.c.fixLoc(); Object.assign(t, { loc: nb.c.loc, trail: nb.c.trail, ahead: nb.c.ahead }); } place(cur);
+  for (const t of tabs) {
+    ws.name(t.id, tabName(t.loc)); if (t === cur || !ws.shown(t.id)) continue; const id = t.loc.peer;
+    t.el.innerHTML = id ? `<div class="nbar"><input class="ntitle" readonly tabindex="-1" aria-label="Title" value="${esc(nb.c.names(id)[0] || '')}" placeholder="${id}"><button type="button" data-act="mode">${t.editing ? 'Read' : 'Edit'}</button><button type="button" data-act="shut" aria-label="Close note">${X}</button></div><div class="nscroll">${warnHtml(id)}${t.editing ? '<textarea class="ntext" readonly tabindex="-1" aria-label="Markdown"></textarea>' : `<article class="nread">${readHtml(id)}</article>`}</div>` : '<p class="none">No note is open here. Click to use this tab.</p>';
+    const a = t.el.querySelector('.ntext'); if (a) { a.value = nb.text(id); a.style.height = a.scrollHeight + 4 + 'px'; }
+  }
+  unmark(); markTabs(); pref.set('tabs', { cur: tabs.indexOf(cur), tabs: tabs.map(({ id, loc, trail, ahead, editing }) => ({ id, loc, trail: trail.slice(-50), ahead: ahead.slice(-50), editing })) });
+}
+const markTabs = () => { for (const t of tabs) document.querySelector(`[data-panel="${t.id}"]`)?.parentNode.classList.toggle('aside', t !== cur); };
+try { const m = pref.get('tabs', null); if (new Set(m.tabs.map(t => t.id)).size === m.tabs.length && m.tabs.every(t => /^note\d*$/.test(t.id) && Array.isArray(t.loc.ctxs) && Array.isArray(t.trail) && Array.isArray(t.ahead))) { tabs = m.tabs.map(t => makeTab(t.id, t)); cur = tabs[m.cur] || tabs[0]; } } catch {}
+if (!cur) tabs = [cur = makeTab('note', nb.c)]; place(cur); nb.c.fixLoc(); editing = cur.editing; $('list').after(...tabs.map(t => t.el)); cur.el.append($('pane'));
+
+const PANELS = { contexts: ['Contexts', 'lens'], graph: ['Graph', 'map'], list: ['List', 'list'], note: ['Note'], ties: ['Ties', 'about'], absurdos: ['ABSURDOS', 'ground'], console: ['Console', 'con'] }, KINDS = Object.keys(PANELS);
+const panelIds = () => KINDS.flatMap(k => k === 'note' ? tabs.map(t => t.id) : k), isTab = id => tabs.some(t => t.id === id), panelName = id => isTab(id) ? `Note: ${tabName(tabs.find(t => t.id === id).loc)}` : PANELS[id][0];
+const leaf = (...l) => ({ tabs: l, at: l[0] });
+const firstLayout = () => new Panels.Layout({ dir: 'row', sizes: [1.2, 1], kids: [{ dir: 'col', sizes: [.24, 1, .4], kids: [leaf('contexts'), leaf('graph'), leaf('console')] }, { dir: 'col', sizes: [1.7, 1], kids: [{ ...leaf(...tabs.map(t => t.id), 'list'), at: cur.id }, leaf('ties', 'absurdos')] }] }, ['console']);
+const ws = Panels.dock($('work'), Object.fromEntries(panelIds().map(id => [id, isTab(id) ? { name: 'Note', el: tabs.find(t => t.id === id).el, tab: true } : { name: PANELS[id][0], el: $(PANELS[id][1]) }])), Panels.Layout.load(pref.get('layout', null), firstLayout(), panelIds()), {
+  narrow: '(max-width:760px)', strip: 'contexts', strips: ['graph', 'list'], onsave: l => pref.set('layout', l), before: marks,
+  onlayout() { closePop(); for (const b of $('ribbon').querySelectorAll('[data-p]')) b.setAttribute('aria-pressed', b.dataset.p === 'note' ? tabs.some(t => ws.shown(t.id)) : ws.shown(b.dataset.p)); if (stale) regraph(); else wake(); unmark(); drawAside(); },
+  onpick(id) { const t = tabs.find(t => t.id === id); if (t) turnTab(t); }, onclose: closeTab, onmore(id) { const t = tabs.find(t => t.id === id); turnTab(t, true); addTab({ peer: null, ctxs: [nb.home] }); refresh(); },
 });
-$('ribbon').innerHTML = IDS.map(id => `<button type="button" data-p="${id}" aria-label="${PANELS[id][0]} panel" title="Show or hide ${PANELS[id][0]}"><svg class="i"><use href="#s-${id}"/></svg></button>`).join('') + '<button type="button" id="arrange" aria-label="Arrange panels" title="Arrange panels"><svg class="i"><use href="#s-panels"/></svg></button>';
-$('ribbon').onclick = e => { const b = e.target.closest('button'); if (!b) return; commit(); if (b.id === 'arrange') return arrange(); ws.toggle(b.dataset.p); if (b.dataset.p === 'console' && ws.shown('console')) $('cin').focus(); };
+$('ribbon').innerHTML = KINDS.map(id => `<button type="button" data-p="${id}" aria-label="${PANELS[id][0]} panel" title="Show or hide ${PANELS[id][0]}">${id === 'absurdos' ? '<span class="glyph">∀∃</span>' : `<svg class="i"><use href="#s-${id}"/></svg>`}</button>`).join('') + '<button type="button" id="arrange" aria-label="Arrange panels" title="Arrange panels"><svg class="i"><use href="#s-panels"/></svg></button>';
+$('ribbon').onclick = e => { const b = e.target.closest('button'); if (!b) return; commit(); if (b.id === 'arrange') return arrange(); const p = b.dataset.p, all = tabs.map(t => t.id); if (p !== 'note') ws.toggle(p); else if (all.some(ws.shown)) ws.hide(...all); else ws.show(cur.id, ...all); if (p === 'console' && ws.shown('console')) $('cin').focus(); };
 function arrange() { // everything dragging does, without dragging
-  const small = ws.narrow(), sides = [['left', 'the left side'], ['right', 'the right side'], ['top', 'the top'], ['bottom', 'the bottom']];
-  dialog(`<h2>Panels</h2>${IDS.map(id => `<div class="row" style="padding:4px 0"><label class="rule" style="flex:1 1 130px"><input type="checkbox" data-on="${id}"${ws.on(id) ? ' checked' : ''}><span>${PANELS[id][0]}</span></label>${small ? '' : `<select data-move="${id}" aria-label="Move ${PANELS[id][0]}" style="flex:1 1 200px;width:auto"><option value="">Move to…</option>${sides.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}${IDS.filter(o => o !== id).map(o => `<option value="=${o}">a tab with ${PANELS[o][0]}</option>`).join('')}</select>`}</div>`).join('')}<p class="dim">${small ? 'On a wider screen you can also move and resize panels.' : 'You can also drag a panel by its tab, and drag the lines between panels.'}</p><div class="end"><button type="button" id="areset">Reset the layout</button><button type="button" class="main" data-shut>Done</button></div>`, d => {
-    d.onchange = e => { const { on, move } = e.target.dataset, v = e.target.value; if (on) e.target.checked ? ws.show(on) : ws.hide(on); else if (move && v) { v[0] === '=' ? ws.stack(move, v.slice(1)) : ws.move(move, v); arrange(); } };
+  const small = ws.narrow(), IDS = panelIds(), sides = [['left', 'the left side'], ['right', 'the right side'], ['top', 'the top'], ['bottom', 'the bottom']];
+  dialog(`<h2>Panels</h2>${IDS.map(id => `<div class="row" style="padding:4px 0"><label class="rule" style="flex:1 1 130px"><input type="checkbox" data-on="${id}"${ws.on(id) ? ' checked' : ''}><span>${esc(panelName(id))}</span></label>${small ? '' : `<select data-move="${id}" aria-label="Move ${esc(panelName(id))}" style="flex:1 1 200px;width:auto"><option value="">Move to…</option>${sides.map(([v, t]) => `<option value="${v}">${t}</option>`).join('')}${IDS.filter(o => o !== id).map(o => `<option value="=${o}">a tab with ${esc(panelName(o))}</option>`).join('')}</select>`}</div>`).join('')}<p class="dim">${small ? 'On a wider screen you can also move and resize panels.' : 'You can also drag a panel by its tab, and drag the lines between panels. Ctrl+click or Cmd+click a note to open it in its own tab.'}</p><div class="end"><button type="button" id="areset">Reset the layout</button><button type="button" class="main" data-shut>Done</button></div>`, d => {
+    d.onchange = e => { const { on, move } = e.target.dataset, v = e.target.value; if (on) { if (e.target.checked) ws.show(on); else if (isTab(on)) { closeTab(on); arrange(); } else ws.hide(on); } else if (move && v) { v[0] === '=' ? ws.stack(move, v.slice(1)) : ws.move(move, v); arrange(); } };
     d.querySelector('#areset').onclick = () => { ws.reset(firstLayout()); arrange(); };
   });
 }
@@ -457,8 +513,9 @@ cv.onpointerup = cv.onpointercancel = e => {
   const d = drag, [x, y] = at(e); fingers.delete(e.pointerId); drag = null; if (!d) return; if (e.pointerType !== 'mouse') hover = null;
   if (d.tie && d.moved) { hover = null; const o = hit(x, y, 16); wake(); if (o && o !== d.node && !o.ghost && e.type === 'pointerup') tieBox(d.node.id, o.id); return; }
   if (d.moved) { keep(); return wake(); } if (e.type !== 'pointerup') return;
-  if (d.node) { if (d.node.ghost) makeNote(d.node.ghost); else openNote(d.node.id); } else { const g = onTag(x, y); if (g) through([g.c]); }
+  if (d.node) { if (d.node.ghost) makeNote(d.node.ghost, apart(e)); else openNote(d.node.id, undefined, apart(e)); } else { const g = onTag(x, y); if (g) through([g.c], apart(e)); }
 };
+cv.onmousedown = e => { if (e.button === 1) e.preventDefault(); }; cv.onauxclick = e => { const n = e.button === 1 && hit(...at(e)); if (n && !n.ghost) openNote(n.id, undefined, true); };
 cv.onpointerleave = () => { if (hover && !drag) { hover = null; wake(); } };
 cv.addEventListener('wheel', e => { e.preventDefault(); const [x, y] = at(e); zoom(Math.exp(-e.deltaY * (e.deltaMode ? .05 : e.ctrlKey ? .01 : .0016)), x, y); }, { passive: false });
 $('fit').onclick = () => { fit(); wake(); };
@@ -468,12 +525,12 @@ $('tie').onclick = e => { tying = !tying; e.currentTarget.setAttribute('aria-pre
 const ro = new ResizeObserver(() => { const w = cv.clientWidth, h = cv.clientHeight, first = !W; if (!w || !h) return; const dpr = devicePixelRatio || 1; view.x += first ? 0 : (w - W) / 2; view.y += first ? 0 : (h - H) / 2; W = w; H = h; cv.width = w * dpr; cv.height = h * dpr; if (first) fit(); draw(); }); ro.observe(cv);
 const ro2 = new ResizeObserver(() => { if (!$('text').hidden) grow(); }); ro2.observe($('scroll'));
 
-function refresh() { if (near && !here()) { near = false; $('near').setAttribute('aria-pressed', false); $('depth').hidden = true; } drawTop(); drawNote(); regraph(); keep(); }
+function refresh() { if (near && !here()) { near = false; $('near').setAttribute('aria-pressed', false); $('depth').hidden = true; } drawTop(); drawNote(); regraph(); drawGround(); drawAside(); keep(); }
 document.addEventListener('keydown', e => { const m = e.ctrlKey || e.metaKey, k = e.key.toLowerCase(); if (m && (k === 'k' || k === 'o') && !e.shiftKey) { e.preventDefault(); finder(); } else if (m && k === 'e' && here()) { e.preventDefault(); $('mode').click(); } else if (e.altKey && !m && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.target.matches('input,textarea')) { e.preventDefault(); $(e.key === 'ArrowLeft' ? 'back' : 'fwd').click(); } });
 ws.draw(); refresh(); if (lost) toast('Your saved notes couldn’t be read, so this is the sample. The old data is kept in this browser.', 9000);
 const retheme = () => { inks.clear(); regraph(); };
 matchMedia('(prefers-color-scheme:light)').addEventListener('change', retheme); const mo = new MutationObserver(retheme); mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-self.condexNotes = () => ({ nb, nodes, view }); // for the tests and the curious
+self.condexNotes = () => ({ nb, nodes, view, tabs, cur }); // for the tests and the curious
 })();
 </script>
 </body>

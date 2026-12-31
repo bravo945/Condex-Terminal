@@ -384,6 +384,7 @@ Try these first:
 - [ ] Click a context such as Model in Contexts to see only the notes in it. Click a second one to see the notes in both
 - [ ] Press **Edit** and type \`[[\` to link a note
 - [ ] Drag the Ties tab onto another panel, or to the edge of one
+- [ ] Ctrl+click or Cmd+click a link to open it in its own tab
 - [ ] Rename a note, then check that the links to it still work
 
 ## Writing ties

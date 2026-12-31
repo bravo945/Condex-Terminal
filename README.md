@@ -25,7 +25,7 @@ The graph opens on the notes that are in no context, and each context opens from
 
 A context's schemites apply to these ties. A link that breaks a rule stays in the text, but makes no tie, and the note says why. Importing a folder or an Obsidian vault makes a Contained context, with its subfolders as peers.
 
-The notebook is made of panels: Contexts, Graph, Note, List, Ties and Console. Drag a panel's tab to move it, or onto another panel to stack the two. Drag the line between panels to resize them, and use the strip on the left to show or hide each one. The layout is saved in your browser. On a phone, one panel shows at a time.
+The notebook is made of panels: Contexts, Graph, Note, List, Ties, ABSURDOS and Console. Drag a panel's tab to move it, or onto another panel to stack the two. Drag the line between panels to resize them, and use the strip on the left to show or hide each one. Several notes can be open at once, in tabs or side by side: Ctrl+click or Cmd+click a link, or press +. Each tab has its own place, back and forward, and the graph, list and ties follow the current one. The layout and tabs are saved in your browser. On a phone, one panel shows at a time.
 
 The notebook and the terminal keep separate communities, each saved in your browser. Back up the notebook from its menu.
 

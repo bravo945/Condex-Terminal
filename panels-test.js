@@ -6,8 +6,9 @@ l.beside('c', 'a', 'left'); eq(show(l.root), 'row(c a col(b d))'); l.stack('d', 
 l.beside('d', 'c', 'bottom'); eq(show(l.root), 'row(col(c d) a b)'); l.edge('a', 'top'); eq(show(l.root), 'col(a row(col(c d) b))'); l.beside('a', 'a', 'left'); eq(show(l.root), 'col(a row(col(c d) b))');
 l = make(); l.off.add('c'); eq(l.front(l.leaf('b')), 'b'); l.leaf('b').at = 'c'; eq(l.front(l.leaf('b')), 'b'); l.off.add('b'); assert(!l.seen(l.leaf('b'))); l.off.delete('c'); eq(l.front(l.leaf('b')), 'c'); // off keeps its place
 const first = { root: leaf('a', 'b', 'c', 'd'), off: ['d'] };
-eq(show(Layout.load(null, first, ids).root), 'a+b+c+d'); eq(show(Layout.load({ root: { dir: 'x' }, off: [] }, first, ids).root), 'a+b+c+d'); eq(show(Layout.load({ root: split('row', leaf('a', 'zz', 'a'), leaf('b', 'c')), off: ['zz'] }, first, ids).root), 'row(a b+c d)');
+eq(show(Layout.load(null, first, ids).root), 'a+b+c+d'); eq(show(Layout.load({ root: { dir: 'x' }, off: [] }, first, ids).root), 'a+b+c+d'); eq(show(Layout.load({ root: split('row', leaf('a', 'zz', 'a'), leaf('b', 'c')), off: ['zz'] }, first, ids).root), 'row(a+d b+c)');
 l = make(); eq(show(Layout.load(JSON.parse(JSON.stringify(l.save())), first, ids).root), show(l.root));
+eq(show(Layout.load({ root: split('row', leaf('a'), leaf('b')), off: [] }, { root: split('row', leaf('b'), leaf('a', 'c'), leaf('d')), off: [] }, ids).root), 'row(a+c b d)'); eq(Layout.load({ root: leaf('a'), off: [] }, first, ids).leaf('a').at, 'a'); // new panels join the neighbours they start with
 const R = a => a[Math.random() * a.length | 0]; l = make();
 for (let i = 0; i < 5000; i++) {
   const x = R(ids), y = R(ids), s = R(['left', 'right', 'top', 'bottom']); R([() => l.beside(x, y, s), () => l.stack(x, y), () => l.stack(x, y, R(ids)), () => l.edge(x, s), () => l.off.add(x)])();
