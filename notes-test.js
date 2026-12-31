@@ -68,11 +68,14 @@ const sound = n => {
   const n = new N(), r = n.bring([{ path: 'V/a.md', text: '[[b]] [[sub/c]]' }, { path: 'V/sub/b.md', text: '' }, { path: 'V/sub/c.md', text: '#x' }, { path: 'V/.obsidian/x.md', text: '' }, { path: 'V/p.png', text: '' }]);
   eq(r.notes, 3); eq(r.folders, 2); eq(tied(n, id(n, 'sub'), id(n, 'b'), 'V'), 1); eq(tied(n, id(n, 'a'), id(n, 'c'), 'Links'), 1); sound(n); n.undo(); eq(n.peers().length, 0);
 }
+{ // what sizes the graph's circles
+  const n = new N(), a = n.create('A'), b = n.create('B', '[[A]] [[>X, A]] #X'), d = () => n.degrees(); eq(d().get(a), 2); eq(d().get(b), 2); n.create('C', '[[A]]'); eq(d().get(a), 3); n.absolve(b); eq(d().get(a), 1); eq(d().get(b), undefined);
+}
 { // markdown
   const r = N.render, no = (s, re) => assert.doesNotMatch(r(s), re, s), has = (s, h) => assert(r(s).includes(h), `${s} => ${r(s)}`);
   no('<img src=x onerror=alert(1)>', /<img/); no('[x](javascript:alert(1))', /href/); no('[x](https://a"onmouseover="b)', /"onmouseover/); no('`<b>`', /<b>/); no('![a"onload="x](https://b)', /"onload/); no('```\n<script>\n```', /<script/);
   has('**a** *b* ~~c~~ ==d== `e*f*`', '<strong>a</strong> <em>b</em> <del>c</del> <mark>d</mark> <code>e*f*</code>'); has('snake_case_name', 'snake_case_name'); has('- a\n  - b\n- c', '<ul><li>a<ul><li>b</li></ul></li><li>c</li></ul>');
-  has('3. x\n4. y', '<ol start="3"><li>x</li><li>y</li></ol>'); has('|a|b|\n|-|-:|\n|1|2|', '<td style="text-align:end">2</td>'); has('x\n\n- [x] t', 'data-line="2" checked'); has('> q\n> r', '<blockquote><p>q\nr</p></blockquote>'); has('---\na: 1\n---\n# T', '<h1>T</h1>');
+  has('3. x\n4. y', '<ol start="3"><li>x</li><li>y</li></ol>'); has('|a|b|\n|-|-:|\n|1|2|', '<td style="text-align:end">2</td>'); has('intro\n| a | b |\n|--|--|\n| [[N|show]] | [[M\\|m]] x\\|y |', '<p>intro</p><div class="scroll"><table><thead><tr><th>a</th><th>b</th></tr></thead><tbody><tr><td>show</td><td>m x|y</td></tr>'); has('|a|\n|-|\n|' + 'word '.repeat(20) + '|', '<th class="long">'); has('x\n\n- [x] t', 'data-line="2" checked'); has('> q\n> r', '<blockquote><p>q\nr</p></blockquote>'); has('---\na: 1\n---\n# T', '<h1>T</h1>');
   eq(N.tick('a\n- [ ] b', 1), 'a\n- [x] b'); r('- \n-\n>\n|\n```'); has('[**b** x](https://a.b)', '<strong>b</strong> x</a>');
 }
 { // random soak
