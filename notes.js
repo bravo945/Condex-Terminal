@@ -262,6 +262,11 @@ class Notebook {
     for (const t of c.all('T')) { if (!skip.has(t.ctx)) { const x = c.get(t.ctx); skip.set(t.ctx, x.core || !!x.enumOf || x.id === this.linksCtx); } if (t.b !== ABSURDOS && !skip.get(t.ctx)) { held.add(t.a); held.add(t.b); } }
     return this.here().filter(id => !held.has(id));
   }
+  degrees() { // how many ties each note has to other notes, in every context. Being in a context doesn't count
+    const c = this.c, n = new Map(), skip = new Map();
+    for (const t of c.all('T')) { if (!skip.has(t.ctx)) { const x = c.get(t.ctx); skip.set(t.ctx, x.core || !!x.enumOf); } if (skip.get(t.ctx) || t.a === t.b || t.b === t.ctx || t.b === ABSURDOS) continue; for (const p of [t.a, t.b]) n.set(p, (n.get(p) || 0) + 1); }
+    return n;
+  }
   graph(near, depth, only) { // only: the notes to show, when not everything in this place
     const c = this.c, home = c.loc.ctxs.length === 1 && c.loc.ctxs[0] === this.home; let ids = new Set(only || this.here()); const L = this.look();
     const ties = c.all('T').filter(t => t.ctx !== NAMES && t.ctx !== OWNS && t.b !== ABSURDOS && !c.get(t.ctx).core);

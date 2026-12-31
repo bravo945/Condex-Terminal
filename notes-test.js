@@ -68,6 +68,9 @@ const sound = n => {
   const n = new N(), r = n.bring([{ path: 'V/a.md', text: '[[b]] [[sub/c]]' }, { path: 'V/sub/b.md', text: '' }, { path: 'V/sub/c.md', text: '#x' }, { path: 'V/.obsidian/x.md', text: '' }, { path: 'V/p.png', text: '' }]);
   eq(r.notes, 3); eq(r.folders, 2); eq(tied(n, id(n, 'sub'), id(n, 'b'), 'V'), 1); eq(tied(n, id(n, 'a'), id(n, 'c'), 'Links'), 1); sound(n); n.undo(); eq(n.peers().length, 0);
 }
+{ // what sizes the graph's circles
+  const n = new N(), a = n.create('A'), b = n.create('B', '[[A]] [[>X, A]] #X'), d = () => n.degrees(); eq(d().get(a), 2); eq(d().get(b), 2); n.create('C', '[[A]]'); eq(d().get(a), 3); n.absolve(b); eq(d().get(a), 1); eq(d().get(b), undefined);
+}
 { // markdown
   const r = N.render, no = (s, re) => assert.doesNotMatch(r(s), re, s), has = (s, h) => assert(r(s).includes(h), `${s} => ${r(s)}`);
   no('<img src=x onerror=alert(1)>', /<img/); no('[x](javascript:alert(1))', /href/); no('[x](https://a"onmouseover="b)', /"onmouseover/); no('`<b>`', /<b>/); no('![a"onload="x](https://b)', /"onload/); no('```\n<script>\n```', /<script/);
