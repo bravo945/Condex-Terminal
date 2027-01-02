@@ -482,11 +482,12 @@ About [[Ties]]. #Model #Open-questions`],
 
 About [[Ties]]. #Model #Open-questions`],
 ];
-Notebook.sample = () => {
+// swaps: other words for a note, or a function that changes them, by the note's name
+Notebook.sample = (swaps = {}) => {
   const n = new Notebook(), c = n.c;
   c.commit('sample', () => {
     const L = n.look(); for (const [name, sch] of [['Model', []], ['History', []], ['Open questions', []], ['Parts', ['Contained']], ['Inspires', ['Directed', 'Loopless']]]) c.get(n.ctxId(name, true, L)).sch = sch;
-    for (const [name, text] of SAMPLE) n.make(name, text); n.syncAll();
+    for (const [name, text] of SAMPLE) { const w = swaps[name]; n.make(name, typeof w === 'function' ? w(text) : w || text); } n.syncAll();
   });
   c.undo = []; c.loc = { peer: n.search('Start here').named[0].id, ctxs: [n.home] }; return n;
 };

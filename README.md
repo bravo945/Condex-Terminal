@@ -8,7 +8,7 @@ It needs Node 18 or newer and has no other dependencies.
 
     node server.js
 
-Then open http://localhost:8080 for the terminal, or http://localhost:8080/notes for the notebook.
+Then open http://localhost:8080 for the terminal, http://localhost:8080/notes for the notebook, or http://localhost:8080/lii for the notebook's list explorer.
 
 ## Condex notes
 
@@ -31,6 +31,10 @@ The notebook and the terminal keep separate communities, each saved in your brow
 
 - **Save as .json** keeps everything, to open in the notebook again.
 - **Save as markdown vault** is a zip of `.md` files for Obsidian and other editors. A context on a link becomes a property that holds the link, `#contexts` stay as tags, and other names become aliases. Context rules and absolved notes are left out.
+
+### List explorer (preview)
+
+`/lii` opens the same notes through a List-Instance-Interface instead of the graph. The list shows the notes in the current path, and Related contexts shows the other contexts they are tied to. The path fills itself in as you type: `>Model, >Parts` is the notes in both, and `>Model, 'Peers'` is one note. Tabs each keep their own place and trail, and starred notes and contexts are kept under Checkpoints.
 
 ## Run it on an Ubuntu server, with automatic updates
 
@@ -59,6 +63,7 @@ What you make in Condex is saved in your browser, for the address you open it at
 
 - `condex.js`: the model and the shell
 - `notes.html`, `notes.js`: the notebook's screen, and how notes and links become peers and ties
+- `lii.html`: the notebook's list explorer
 - `style.css`: the design, shared by every page. `condex.css`: what the pages add to it, such as the context colours
 - `panels.js`: the notebook's movable panels
 - `vault.js`: turns the notebook into a folder of markdown
